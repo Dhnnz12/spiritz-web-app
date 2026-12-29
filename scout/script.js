@@ -45,7 +45,7 @@
     liveSession: null,
 
     mediaFilter: "Semua kategori",
-    mediaForm: { kategori: "Video Aksi Calon", tanggal: "24 Nov 2026", laga: "—", fileName: "latihan_shoot.mp4", fileUrl: null, fileType: "video" },
+    mediaForm: { kategori: "Video Aksi Calon", tanggal: "24 Nov 2026", laga: "—", fileName: "", fileUrl: null, fileType: null, fileSize: 0, isLocalFile: false, fileExt: "" },
     mediaError: null,
     mediaIsPlaying: false,
     mediaProgress: 28,
@@ -346,7 +346,7 @@
     return '<div class="breadcrumb"><span class="breadcrumb-link" onclick="app.navigate(\'sc02-list\')">Scout</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-link" onclick="app.navigate(\'sc02-list\')">Calon Pemain Saya</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Detail Calon Pemain</span></div>' +
       '<div class="page-header-row"><div class="page-title-group"><div class="page-title-line">' + renderBackBtn("sc02-list") + '<h1 class="page-title">' + escapeHtml(p.name) + '</h1></div><p class="page-subtitle indented">' + escapeHtml(p.lastTeam) + " &bull; " + escapeHtml(p.positionLabel || p.position) + "</p></div>" +
       '<div class="page-actions"><button type="button" class="btn btn-outline" onclick="app.navigate(\'sc01-ringkasan\', \'' + p.id + '\')">Buka Laporan Scout</button>' +
-      '<button type="button" class="btn btn-navy" onclick="app.startCompareWith(\'' + p.id + '\')">Bandingkan Pemain</button>' +
+      '<button type="button" class="btn btn-outline" onclick="app.startCompareWith(\'' + p.id + '\')">Bandingkan Pemain</button>' +
       '<button type="button" class="btn btn-orange" onclick="app.navigate(\'sc04-form\', \'' + p.id + '\')">Beri Rekomendasi</button></div></div>' +
       renderBanner() +
       '<div class="detail-top-grid">' +
@@ -442,7 +442,7 @@
       '<div><div class="kv-label">Kecepatan lari</div><div style="font-size:17px;font-weight:700;margin-top:4px">' + (p.sprintSec ? fmtC(p.sprintSec) + " detik" : "—") + "</div></div>" +
       '<div><div class="kv-label">Loncatan maksimal</div><div style="font-size:17px;font-weight:700;margin-top:4px">' + (p.verticalCm ? p.verticalCm + " cm" : "—") + "</div></div>" +
       "</div></div>" +
-      '<div class="card"><div class="card-header"><div><h2 class="card-title">Ringkasan Statistik Umum</h2><p class="card-subtitle">' + (st ? "Berdasarkan " + st.lagaCount + " laga yang tercatat" : "Belum ada pertandingan atau rekap umum") + '</p></div><div class="page-actions"><button type="button" class="btn btn-outline btn-sm" onclick="app.navigate(\'sc01-stat-laga\', \'' + p.id + '\')">Statistik per Laga (' + ((p.gameLogs && p.gameLogs.length) || 0) + ')</button><button type="button" class="btn btn-navy btn-sm" onclick="app.navigate(\'sc01-stat-umum\', \'' + p.id + '\')">Lihat 15 Metrik Umum</button></div></div>' +
+      '<div class="card"><div class="card-header"><div><h2 class="card-title">Ringkasan Statistik Umum</h2><p class="card-subtitle">' + (st ? "Berdasarkan " + st.lagaCount + " laga yang tercatat" : "Belum ada pertandingan atau rekap umum") + '</p></div><div class="page-actions"><button type="button" class="btn btn-outline btn-sm" onclick="app.navigate(\'sc01-stat-laga\', \'' + p.id + '\')">Statistik per Laga (' + ((p.gameLogs && p.gameLogs.length) || 0) + ')</button><button type="button" class="btn btn-outline btn-sm" onclick="app.navigate(\'sc01-stat-umum\', \'' + p.id + '\')">Lihat 15 Metrik Umum</button></div></div>' +
       '<div class="stat-grid-3">' +
       [["PPG", "Poin per laga", st ? fmtC(st.ppg) : "—"], ["RPG", "Rebound per laga", st ? fmtC(st.rpg) : "—"], ["APG", "Assist per laga", st ? fmtC(st.apg) : "—"], ["FG%", "Akurasi tembakan", st ? fmtC(st.fgPct) + "%" : "—"], ["3P%", "Tembakan tiga poin", st ? fmtC(st.tpPct) + "%" : "—"], ["FT%", "Lemparan bebas", st ? fmtC(st.ftPct) + "%" : "—"]].map(function (m) {
         return '<div class="stat-tile"><div class="stat-tile-head"><span class="stat-tile-code">' + m[0] + '</span><span class="stat-tile-label">' + m[1] + '</span></div><div class="stat-tile-value">' + m[2] + "</div></div>";
@@ -501,7 +501,7 @@
     var st = getProspectStats(p);
     return '<div class="breadcrumb"><span class="breadcrumb-link" onclick="app.navigate(\'sc01-ringkasan\', \'' + p.id + '\')">' + escapeHtml(p.name) + '</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Statistik Umum</span></div>' +
       '<div class="page-header-row"><div class="page-title-line">' + renderBackBtn("sc01-ringkasan", p.id) + '<h1 class="page-title">Statistik Umum</h1></div>' +
-      '<div class="page-actions"><button type="button" class="btn btn-navy" onclick="app.navigate(\'sc01-stat-laga\', \'' + p.id + '\')">+ Catat Laga Live</button><button type="button" class="btn btn-orange" onclick="app.navigate(\'sc01-stat-umum-edit\', \'' + p.id + '\')">Edit Statistik Umum</button></div></div>' +
+      '<div class="page-actions"><button type="button" class="btn btn-outline" onclick="app.navigate(\'sc01-stat-laga\', \'' + p.id + '\')">+ Catat Laga Live</button><button type="button" class="btn btn-orange" onclick="app.navigate(\'sc01-stat-umum-edit\', \'' + p.id + '\')">Edit Statistik Umum</button></div></div>' +
       renderSc01Tabs("sc01-stat-umum", p) + renderBanner() +
       '<div class="card"><div class="card-header"><div><h2 class="card-title">Kontribusi per pertandingan</h2><p class="card-subtitle">Rata-rata 15 metrik yang disinkronkan ke Dashboard Pelatih.</p></div><span class="pill pill-navy-soft">' + (st ? st.lagaCount + " laga tercatat" : "0 laga") + '</span></div><div class="stat-grid-6">' +
       [["PPG", st ? fmtC(st.ppg) : "—"], ["RPG", st ? fmtC(st.rpg) : "—"], ["APG", st ? fmtC(st.apg) : "—"], ["BPG", st ? fmtC(st.bpg) : "—"], ["SPG", st ? fmtC(st.spg) : "—"], ["TPG", st ? fmtC(st.tpg) : "—"]].map(function (c) {
@@ -522,17 +522,17 @@
       '<div class="page-header-row"><div class="page-title-line">' + renderBackBtn("sc01-stat-umum", p.id) + '<h1 class="page-title">Lengkapi Statistik Umum</h1></div></div>' +
       renderSc01Tabs("sc01-stat-umum", p) +
       '<div class="card"><h2 class="card-title" style="margin-bottom:14px">Rata-rata per pertandingan</h2><div class="form-grid-6">' +
-      '<div class="field-group"><label class="field-label">PPG</label><input id="eu-ppg" class="input" value="' + fmtC(st.ppg) + '" /></div>' +
-      '<div class="field-group"><label class="field-label">RPG</label><input id="eu-rpg" class="input" value="' + fmtC(st.rpg) + '" /></div>' +
-      '<div class="field-group"><label class="field-label">APG</label><input id="eu-apg" class="input" value="' + fmtC(st.apg) + '" /></div>' +
-      '<div class="field-group"><label class="field-label">BPG</label><input id="eu-bpg" class="input" value="' + fmtC(st.bpg) + '" /></div>' +
-      '<div class="field-group"><label class="field-label">SPG</label><input id="eu-spg" class="input" value="' + fmtC(st.spg) + '" /></div>' +
-      '<div class="field-group"><label class="field-label">TPG</label><input id="eu-tpg" class="input" value="' + fmtC(st.tpg) + '" /></div>' +
+      '<div class="field-group"><label class="field-label">PPG</label><input id="eu-ppg" class="input" type="text" inputmode="decimal" value="' + fmtC(st.ppg) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div>' +
+      '<div class="field-group"><label class="field-label">RPG</label><input id="eu-rpg" class="input" type="text" inputmode="decimal" value="' + fmtC(st.rpg) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div>' +
+      '<div class="field-group"><label class="field-label">APG</label><input id="eu-apg" class="input" type="text" inputmode="decimal" value="' + fmtC(st.apg) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div>' +
+      '<div class="field-group"><label class="field-label">BPG</label><input id="eu-bpg" class="input" type="text" inputmode="decimal" value="' + fmtC(st.bpg) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div>' +
+      '<div class="field-group"><label class="field-label">SPG</label><input id="eu-spg" class="input" type="text" inputmode="decimal" value="' + fmtC(st.spg) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div>' +
+      '<div class="field-group"><label class="field-label">TPG</label><input id="eu-tpg" class="input" type="text" inputmode="decimal" value="' + fmtC(st.tpg) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div>' +
       "</div></div>" +
       '<div class="card"><h2 class="card-title" style="margin-bottom:14px">Efektivitas Tembakan</h2><div class="form-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">' +
-      '<div class="field-group"><label class="field-label">FT Masuk</label><input id="eu-ft" class="input" value="' + fmtC(st.ft) + '" /></div><div class="field-group"><label class="field-label">FTA</label><input id="eu-fta" class="input" value="' + fmtC(st.fta) + '" /></div><div class="field-group"><label class="field-label">FT% (auto)</label><input class="input is-readonly-auto" readonly value="' + fmtC(st.ftPct) + '%" /></div>' +
-      '<div class="field-group"><label class="field-label">FG Masuk</label><input id="eu-fg" class="input" value="' + fmtC(st.fg) + '" /></div><div class="field-group"><label class="field-label">FGA</label><input id="eu-fga" class="input" value="' + fmtC(st.fga) + '" /></div><div class="field-group"><label class="field-label">FG% (auto)</label><input class="input is-readonly-auto" readonly value="' + fmtC(st.fgPct) + '%" /></div>' +
-      '<div class="field-group"><label class="field-label">3P Masuk</label><input id="eu-tp" class="input" value="' + fmtC(st.tp) + '" /></div><div class="field-group"><label class="field-label">3PA</label><input id="eu-tpa" class="input" value="' + fmtC(st.tpa) + '" /></div><div class="field-group"><label class="field-label">3P% (auto)</label><input class="input is-readonly-auto" readonly value="' + fmtC(st.tpPct) + '%" /></div>' +
+      '<div class="field-group"><label class="field-label">FT Masuk</label><input id="eu-ft" class="input" type="text" inputmode="decimal" value="' + fmtC(st.ft) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div><div class="field-group"><label class="field-label">FTA</label><input id="eu-fta" class="input" type="text" inputmode="decimal" value="' + fmtC(st.fta) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div><div class="field-group"><label class="field-label">FT% (auto)</label><input class="input is-readonly-auto" readonly value="' + fmtC(st.ftPct) + '%" /></div>' +
+      '<div class="field-group"><label class="field-label">FG Masuk</label><input id="eu-fg" class="input" type="text" inputmode="decimal" value="' + fmtC(st.fg) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div><div class="field-group"><label class="field-label">FGA</label><input id="eu-fga" class="input" type="text" inputmode="decimal" value="' + fmtC(st.fga) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div><div class="field-group"><label class="field-label">FG% (auto)</label><input class="input is-readonly-auto" readonly value="' + fmtC(st.fgPct) + '%" /></div>' +
+      '<div class="field-group"><label class="field-label">3P Masuk</label><input id="eu-tp" class="input" type="text" inputmode="decimal" value="' + fmtC(st.tp) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div><div class="field-group"><label class="field-label">3PA</label><input id="eu-tpa" class="input" type="text" inputmode="decimal" value="' + fmtC(st.tpa) + '" oninput="this.value=this.value.replace(/[^0-9.,]/g,\'\')" /></div><div class="field-group"><label class="field-label">3P% (auto)</label><input class="input is-readonly-auto" readonly value="' + fmtC(st.tpPct) + '%" /></div>' +
       "</div></div>" +
       '<div class="footer-actions-right"><button type="button" class="btn btn-outline-slate" onclick="app.navigate(\'sc01-stat-umum\', \'' + p.id + '\')">Batal</button><button type="button" class="btn btn-orange" onclick="app.saveStatUmum()">Simpan Statistik Umum</button></div>';
   }
@@ -546,7 +546,8 @@
     var act = logs[state.selectedMatchIdx] || logs[0];
 
     var rows = logs.map(function (gm, i) {
-      return '<tr class="' + (i === state.selectedMatchIdx ? "is-selected-row" : "") + '"><td>' + escapeHtml(gm.date) + '</td><td class="cell-primary">' + escapeHtml(gm.opponent) + "</td><td>" + escapeHtml(gm.tempat || "GOR Klebengan") + "</td><td>" + escapeHtml(gm.type || "Turnamen") + '</td><td style="font-weight:700">' + gm.pts + "</td><td>" + gm.reb + "</td><td>" + gm.ast + "</td><td>" + fmtD(gm.fgPct) + '%</td><td><button type="button" class="link-action" onclick="app.selMatch(' + i + ')">Lihat Detail</button></td></tr>';
+      var opp = String(gm.opponent || "").replace(/^vs\s+/i, "");
+      return '<tr class="' + (i === state.selectedMatchIdx ? "is-selected-row" : "") + '"><td>' + escapeHtml(gm.date) + '</td><td class="cell-primary">' + escapeHtml(opp) + "</td><td>" + escapeHtml(gm.tempat || "GOR Klebengan") + "</td><td>" + escapeHtml(gm.type || "Turnamen") + '</td><td style="font-weight:700">' + gm.pts + "</td><td>" + gm.reb + "</td><td>" + gm.ast + "</td><td>" + fmtD(gm.fgPct) + '%</td><td><button type="button" class="link-action" onclick="app.selMatch(' + i + ')">Lihat Detail</button></td></tr>';
     }).join("") || '<tr><td colspan="9"><div class="empty-state-box" style="padding:24px"><div class="empty-state-title" style="font-size:14px">Belum ada pertandingan</div></div></td></tr>';
 
     return '<div class="breadcrumb"><span class="breadcrumb-link" onclick="app.navigate(\'sc01-ringkasan\', \'' + p.id + '\')">' + escapeHtml(p.name) + '</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Statistik per Pertandingan</span></div>' +
@@ -587,28 +588,122 @@
       '<div class="page-header-row"><div class="page-title-group"><div class="page-title-line">' + renderBackBtn("sc01-stat-laga", p.id) + '<h1 class="page-title">Input Statistik Laga Manual</h1></div><p class="page-subtitle indented">' + escapeHtml(meta.lawan) + " &bull; " + escapeHtml(meta.tanggal) + " &bull; " + escapeHtml(meta.tempat) + "</p></div></div>" +
       renderBanner() +
       '<div class="card"><div class="form-grid-4">' +
-      '<div class="field-group"><label class="field-label">Poin</label><input class="input" type="number" value="' + m.pts + '" oninput="app.updMM(\'pts\', this.value)" /></div>' +
-      '<div class="field-group"><label class="field-label">Rebound</label><input class="input" type="number" value="' + m.reb + '" oninput="app.updMM(\'reb\', this.value)" /></div>' +
-      '<div class="field-group"><label class="field-label">Assist</label><input class="input" type="number" value="' + m.ast + '" oninput="app.updMM(\'ast\', this.value)" /></div>' +
-      '<div class="field-group"><label class="field-label">Durasi (menit)</label><input class="input" type="number" value="' + m.mp + '" oninput="app.updMM(\'mp\', this.value)" /></div>' +
-      '<div class="field-group"><label class="field-label">FT Masuk / FTA</label><div style="display:flex;gap:6px"><input class="input" type="number" value="' + m.ft + '" oninput="app.updMM(\'ft\', this.value)" /><input class="input" type="number" value="' + m.fta + '" oninput="app.updMM(\'fta\', this.value)" /></div></div>' +
-      '<div class="field-group"><label class="field-label">FG Masuk / FGA</label><div style="display:flex;gap:6px"><input class="input" type="number" value="' + m.fg + '" oninput="app.updMM(\'fg\', this.value)" /><input class="input" type="number" value="' + m.fga + '" oninput="app.updMM(\'fga\', this.value)" /></div></div>' +
-      '<div class="field-group"><label class="field-label">3P Masuk / 3PA</label><div style="display:flex;gap:6px"><input class="input" type="number" value="' + m.tp + '" oninput="app.updMM(\'tp\', this.value)" /><input class="input" type="number" value="' + m.tpa + '" oninput="app.updMM(\'tpa\', this.value)" /></div></div>' +
+      '<div class="field-group"><label class="field-label">Poin</label><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.pts + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'pts\', this.value)" /></div>' +
+      '<div class="field-group"><label class="field-label">Rebound</label><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.reb + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'reb\', this.value)" /></div>' +
+      '<div class="field-group"><label class="field-label">Assist</label><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.ast + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'ast\', this.value)" /></div>' +
+      '<div class="field-group"><label class="field-label">Durasi (menit)</label><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.mp + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'mp\', this.value)" /></div>' +
+      '<div class="field-group"><label class="field-label">FT Masuk / FTA</label><div style="display:flex;gap:6px"><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.ft + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'ft\', this.value)" /><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.fta + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'fta\', this.value)" /></div></div>' +
+      '<div class="field-group"><label class="field-label">FG Masuk / FGA</label><div style="display:flex;gap:6px"><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.fg + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'fg\', this.value)" /><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.fga + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'fga\', this.value)" /></div></div>' +
+      '<div class="field-group"><label class="field-label">3P Masuk / 3PA</label><div style="display:flex;gap:6px"><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.tp + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'tp\', this.value)" /><input class="input" type="number" min="0" step="1" inputmode="numeric" value="' + m.tpa + '" onkeydown="if([\'e\',\'E\',\'+\',\'-\',\'.\',\',\'].indexOf(event.key)!==-1)event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');app.updMM(\'tpa\', this.value)" /></div></div>' +
       "</div></div>" +
       '<div class="footer-actions-right"><button type="button" class="btn btn-outline-slate" onclick="app.navigate(\'sc01-stat-laga\', \'' + p.id + '\')">Batal</button><button type="button" class="btn btn-orange" onclick="app.saveMM()">Simpan Statistik Pertandingan</button></div>';
+  }
+
+  var SCOUT_PHOTOS = [
+    "/scout/assets/foto_observasi_fisik.jpg",
+    "/scout/assets/foto_aksi_basket.jpg"
+  ];
+  var SCOUT_YT_GAME = ["X4qNHd1_wgg", "UOg6Mf_Hg1Y"];
+  var SCOUT_YT_ACTION = ["UOg6Mf_Hg1Y", "bWp6KcDu9-c", "bjzgqbQp_k0"];
+
+  function extractYouTubeId(raw) {
+    if (!raw || typeof raw !== "string") return "";
+    var s = raw.trim();
+    var m = s.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+    return m ? m[1] : "";
+  }
+
+  function formatFileSize(bytes) {
+    if (!bytes || bytes <= 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function getMediaPreviewInfo(m, idx) {
+    if (!m) return null;
+    var i = idx || 0;
+    var url = (m.url || "").trim();
+    // Local uploaded video (blob URL or data:video)
+    if (m.type === "video_local" || /^data:video\//i.test(url) || (/^blob:/i.test(url) && (m.type === "video_action" || m.type === "video_game"))) {
+      return { kind: "video_local", src: url };
+    }
+    var ytId = m.youtubeId || extractYouTubeId(m.url) || extractYouTubeId(m.caption);
+    if (ytId) {
+      return {
+        kind: "youtube",
+        youtubeId: ytId,
+        embedUrl: "https://www.youtube.com/embed/" + ytId + "?rel=0",
+        watchUrl: "https://www.youtube.com/watch?v=" + ytId
+      };
+    }
+    if (/^(https?:\/\/|\/scout\/assets\/|data:image\/|blob:)/i.test(url) && (m.type === "photo" || m.type === "image" || /\.(jpg|jpeg|png|webp)(\?.*)?$/i.test(url) || /^data:image\//i.test(url))) {
+      return { kind: "photo", src: url };
+    }
+    var cat = (m.categoryLabel || m.kategori || "").toLowerCase();
+    var isPhoto = m.type === "photo" || m.type === "image" || cat.indexOf("foto") !== -1;
+    if (isPhoto) {
+      var cap = (m.caption || m.nama || "").toLowerCase();
+      var photoSrc = (cap.indexOf("aksi") !== -1 || cap.indexOf("shoot") !== -1 || cap.indexOf("game") !== -1)
+        ? "/scout/assets/foto_aksi_basket.jpg"
+        : (cap.indexOf("fisik") !== -1 || cap.indexOf("tinggi") !== -1 || cap.indexOf("postur") !== -1)
+          ? "/scout/assets/foto_observasi_fisik.jpg"
+          : SCOUT_PHOTOS[i % SCOUT_PHOTOS.length];
+      return { kind: "photo", src: photoSrc };
+    }
+    var pool = m.type === "video_game" || cat.indexOf("pertandingan") !== -1 ? SCOUT_YT_GAME : SCOUT_YT_ACTION;
+    var fallbackId = pool[i % pool.length];
+    return {
+      kind: "youtube",
+      youtubeId: fallbackId,
+      embedUrl: "https://www.youtube.com/embed/" + fallbackId + "?rel=0",
+      watchUrl: "https://www.youtube.com/watch?v=" + fallbackId
+    };
+  }
+
+  function renderMediaPreviewHtml(m, idx, isFullscreen) {
+    var info = getMediaPreviewInfo(m, idx);
+    if (!info) return "";
+    var title = escapeHtml(m.caption || m.nama || "Media Pemantauan");
+    var cls = "media-embed-frame" + (isFullscreen ? " is-fullscreen" : "");
+    if (info.kind === "photo") {
+      return '<div class="' + cls + '"><img src="' + escapeHtml(info.src) + '" alt="' + title + '" loading="lazy" /></div>' +
+        '<div class="media-stage-meta"><span>Foto Observasi &middot; ' + escapeHtml(m.categoryLabel || m.kategori || "Media") + '</span><span>' + escapeHtml(m.badgeText || m.tanggal || "—") + '</span></div>';
+    }
+    if (info.kind === "video_local") {
+      return '<div class="' + cls + '"><video src="' + escapeHtml(info.src) + '" controls playsinline></video></div>' +
+        '<div class="media-stage-meta"><span>Video Lokal &middot; ' + escapeHtml(m.categoryLabel || m.kategori || "Media") + '</span><span>' + escapeHtml(m.badgeText || m.tanggal || "—") + '</span></div>';
+    }
+    return '<div class="' + cls + '"><iframe src="' + escapeHtml(info.embedUrl) + '" title="' + title + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
+      '<div class="media-stage-meta"><span>Video YouTube &middot; ' + escapeHtml(m.categoryLabel || m.kategori || "Media") + '</span><a class="media-yt-link" href="' + escapeHtml(info.watchUrl) + '" target="_blank" rel="noopener noreferrer">Buka di YouTube &#8599;</a></div>';
   }
 
   function renderSc01Media() {
     var p = getProspect();
     if (!p) return renderSc01List();
     var media = p.media || [];
-    var act = media[state.selectedMediaIdx] || media[0];
+    var actIdx = Math.min(state.selectedMediaIdx, Math.max(0, media.length - 1));
+    var act = media[actIdx] || null;
     var mf = state.mediaForm;
     var listHtml = media.map(function (m, i) {
       var title = m.caption || m.nama || "Media Pemantauan";
       var cat = m.categoryLabel || m.kategori || "Media";
-      return '<div class="media-item-row' + (i === state.selectedMediaIdx ? " is-active" : "") + '"><div><div style="font-weight:700;font-size:13px">' + escapeHtml(title) + '</div><div class="muted-helper">' + escapeHtml(cat) + " &middot; " + escapeHtml(m.badgeText || m.tanggal || "—") + '</div></div><div style="display:flex;gap:8px"><button type="button" class="btn btn-outline btn-sm" onclick="app.selMedia(' + i + ')">' + (m.type === "photo" || m.type === "image" ? "Lihat" : "Putar") + '</button><button type="button" class="btn btn-danger-outline btn-sm" onclick="app.delMedia(' + i + ')">Hapus</button></div></div>';
+      var info = getMediaPreviewInfo(m, i);
+      var thumbHtml = (info && info.kind === "photo")
+        ? '<img class="media-thumb" src="' + escapeHtml(info.src) + '" alt="' + escapeHtml(title) + '" />'
+        : (info && info.kind === "video_local")
+          ? '<div class="media-thumb-yt" title="Video Lokal">MP4 &#9654;</div>'
+          : '<div class="media-thumb-yt" title="Video YouTube">YT &#9654;</div>';
+      return '<div class="media-item-row' + (i === actIdx ? " is-active" : "") + '"><div style="display:flex;align-items:center;gap:10px;min-width:0">' + thumbHtml + '<div style="min-width:0"><div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(title) + '</div><div class="muted-helper">' + escapeHtml(cat) + " &middot; " + escapeHtml(m.badgeText || m.tanggal || "—") + '</div></div></div><div style="display:flex;gap:8px;flex-shrink:0"><button type="button" class="btn btn-outline btn-sm" onclick="app.selMedia(' + i + ')">' + (info && info.kind === "photo" ? "Lihat" : "Putar") + '</button><button type="button" class="btn btn-danger-outline btn-sm" onclick="app.delMedia(' + i + ')">Hapus</button></div></div>';
     }).join("") || '<div class="muted-helper" style="padding:16px 0">Belum ada media tersimpan.</div>';
+
+    var stageBody = act
+      ? renderMediaPreviewHtml(act, actIdx, false)
+      : '<div class="media-stage-center"><div style="font-size:12px;color:var(--slate-300)">Belum ada media untuk dipratinjau.</div></div>';
+
+    var dropzoneContent = mf.isLocalFile
+      ? '<div class="media-selected-file"><div style="min-width:0"><div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(mf.fileName) + '</div><div class="muted-helper">' + (mf.fileType === "video_local" ? "Video lokal" : "Foto lokal") + (mf.fileSize ? " &middot; " + escapeHtml(formatFileSize(mf.fileSize)) : "") + '</div></div><button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation();app.clearLocalFile()">Ganti</button></div>'
+      : '<div style="font-size:20px;line-height:1">&#128228;</div><div class="media-dropzone-title">Pilih Berkas dari Perangkat</div><div class="media-dropzone-sub">Seret &amp; lepas atau klik di sini (JPG, PNG, WEBP, MP4)</div>';
 
     return '<div class="breadcrumb"><span class="breadcrumb-link" onclick="app.navigate(\'sc01-ringkasan\', \'' + p.id + '\')">' + escapeHtml(p.name) + '</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Media Pemantauan</span></div>' +
       '<div class="page-header-row"><div class="page-title-line">' + renderBackBtn("sc01-ringkasan", p.id) + '<h1 class="page-title">Media Pemantauan</h1></div></div>' +
@@ -617,15 +712,19 @@
       renderBanner() +
       '<div class="media-layout"><div>' +
       '<div class="media-player-stage"><div class="media-stage-top"><div style="font-weight:700;font-size:13px">' + (act ? escapeHtml(act.caption || act.nama) : "Pratinjau Media") + "</div>" + (act ? '<button type="button" class="btn btn-outline btn-sm" onclick="app.openFullscreen()">Layar Penuh</button>' : "") + "</div>" +
-      '<div class="media-stage-center"><button type="button" class="media-play-circle" onclick="app.togglePlay()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></button><div style="font-size:12px;color:var(--slate-300)">' + (state.mediaIsPlaying ? "Memutar rekaman pantauan..." : "Klik tombol Play untuk pratinjau rekaman") + "</div></div>" +
-      '<div class="media-scrubber"><div class="media-scrubber-fill" style="width:' + state.mediaProgress + '%"></div></div></div>' +
+      stageBody +
+      '</div>' +
       '<div class="card"><h2 class="card-title" style="margin-bottom:12px">Media Tersimpan (' + media.length + ")</h2>" + listHtml + "</div></div>" +
       '<div class="card"><h2 class="card-title" style="margin-bottom:14px">Tambah Media</h2><div style="display:flex;flex-direction:column;gap:12px">' +
-      '<div class="field-group"><label class="field-label">Kategori media *</label><select class="select" onchange="app.updMedia(\'kategori\', this.value)"><option value="Video Aksi Calon">Video Aksi Calon</option><option value="Foto Observasi Fisik">Foto Observasi Fisik</option><option value="Video Pertandingan">Video Pertandingan</option></select></div>' +
+      '<div class="field-group"><label class="field-label">Kategori media *</label><select class="select" onchange="app.updMedia(\'kategori\', this.value)"><option value="Video Aksi Calon"' + (mf.kategori === "Video Aksi Calon" ? " selected" : "") + '>Video Aksi Calon</option><option value="Foto Observasi Fisik"' + (mf.kategori === "Foto Observasi Fisik" ? " selected" : "") + '>Foto Observasi Fisik</option><option value="Video Pertandingan"' + (mf.kategori === "Video Pertandingan" ? " selected" : "") + '>Video Pertandingan</option></select></div>' +
       '<div class="field-group"><label class="field-label">Tanggal observasi *</label><input class="input" value="' + escapeHtml(mf.tanggal) + '" oninput="app.updMedia(\'tanggal\', this.value)" /></div>' +
-      '<div class="field-group"><label class="field-label">Foto atau video *</label><input class="input' + (state.mediaError ? " is-error" : "") + '" value="' + escapeHtml(mf.fileName) + '" oninput="app.updMedia(\'fileName\', this.value)" />' +
+      '<div class="field-group"><label class="field-label">Unggah berkas lokal (foto atau video) *</label>' +
+      '<input id="media-file-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" style="display:none" onchange="app.handleLocalFile(this.files && this.files[0])" />' +
+      '<div class="media-dropzone' + (mf.isLocalFile ? " has-file" : "") + (state.mediaError ? " is-error" : "") + '" onclick="document.getElementById(\'media-file-input\').click()" ondragover="event.preventDefault();this.classList.add(\'is-dragover\')" ondragleave="this.classList.remove(\'is-dragover\')" ondrop="event.preventDefault();this.classList.remove(\'is-dragover\');app.handleLocalFile(event.dataTransfer.files && event.dataTransfer.files[0])">' + dropzoneContent + '</div></div>' +
+      '<div class="media-divider">atau tempel tautan</div>' +
+      '<div class="field-group"><label class="field-label">Tautan YouTube / URL foto</label><input class="input' + (state.mediaError ? " is-error" : "") + '" placeholder="https://www.youtube.com/watch?v=... atau https://..." value="' + (mf.isLocalFile ? "" : escapeHtml(mf.fileName)) + '" oninput="app.updMedia(\'fileName\', this.value)" />' +
       (state.mediaError ? '<div class="field-error-text">' + escapeHtml(state.mediaError.field) + "</div>" : "") +
-      '<div class="sample-helper-bar"><span class="muted-helper">Sampel:</span><button type="button" class="sample-chip" onclick="app.pickSample(\'highlight.mp4\')">.mp4 valid</button><button type="button" class="sample-chip" onclick="app.pickSample(\'postur.jpg\')">.jpg valid</button><button type="button" class="sample-chip" onclick="app.pickSample(\'rekaman.avi\')">.avi (uji A5)</button></div></div>' +
+      '<div class="sample-helper-bar"><span class="muted-helper">Sampel:</span><button type="button" class="sample-chip" onclick="app.pickSample(\'https://www.youtube.com/watch?v=X4qNHd1_wgg\')">YouTube DBL</button><button type="button" class="sample-chip" onclick="app.pickSample(\'observasi_fisik.jpg\')">Foto Fisik</button><button type="button" class="sample-chip" onclick="app.pickSample(\'rekaman.avi\')">.avi (uji A5)</button></div></div>' +
       '<button type="button" class="btn btn-orange btn-lg" onclick="app.uploadMedia()">Simpan &amp; Unggah Media</button></div></div></div>';
   }
 
@@ -892,7 +991,7 @@
       var h = state.matchHeader, errs = {};
       if (!h.tanggal.trim()) errs.tanggal = true; if (!h.lawan.trim()) errs.lawan = true; if (!h.tempat.trim()) errs.tempat = true;
       if (Object.keys(errs).length) { state.matchHeaderErr = errs; render(); return; }
-      var meta = { tanggal: h.tanggal.trim(), lawan: /^vs\s+/i.test(h.lawan) ? h.lawan.trim() : "vs " + h.lawan.trim(), tempat: h.tempat.trim(), jenis: h.jenis };
+      var meta = { tanggal: h.tanggal.trim(), lawan: h.lawan.trim().replace(/^vs\s+/i, ""), tempat: h.tempat.trim(), jenis: h.jenis };
       state.matchHeaderErr = {};
       if (mode === "manual") { state.pendingManualMeta = meta; state.manualMatch = { pts: 18, reb: 8, ast: 4, mp: 30, ft: 2, fta: 3, fg: 7, fga: 15, tp: 2, tpa: 6 }; navigate("sc01-manual-laga"); }
       else { state.liveSession = { meta: meta, stats: { pts: 0, reb: 0, ast: 0, blk: 0, stl: 0, to: 0, foul: 0, mp: 20, ft: 0, fta: 0, fg: 0, fga: 0, tp: 0, tpa: 0 }, events: [] }; navigate("sc01-live-st01"); }
@@ -945,25 +1044,149 @@
       state.mediaTimer = setInterval(function () { state.mediaProgress = (state.mediaProgress + 10) % 100; var b = document.querySelector(".media-scrubber-fill"); if (b) b.style.width = state.mediaProgress + "%"; }, 500);
     },
     openFullscreen: function () {
-      var p = getProspect(), m = (p.media || [])[state.selectedMediaIdx]; if (!m) return;
-      showModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div><h3 class="modal-title" style="margin:0">' + escapeHtml(m.caption || m.nama) + '</h3><div class="muted-helper">' + escapeHtml(m.categoryLabel || m.kategori) + '</div></div><button type="button" class="btn btn-outline-slate btn-sm" onclick="app.closeModal()">Tutup Layar Penuh</button></div><div class="media-player-stage" style="min-height:360px;margin:0"><div class="media-stage-center" style="min-height:260px"><button type="button" class="media-play-circle" onclick="app.togglePlay()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></button><div style="font-size:12.5px;color:var(--slate-300)">Memutar rekaman pantauan dalam mode layar penuh...</div></div><div class="media-scrubber"><div class="media-scrubber-fill" style="width:35%"></div></div></div>', true);
+      var p = getProspect(), media = p ? (p.media || []) : [];
+      var idx = Math.min(state.selectedMediaIdx, Math.max(0, media.length - 1));
+      var m = media[idx]; if (!m) return;
+      showModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div><h3 class="modal-title" style="margin:0">' + escapeHtml(m.caption || m.nama) + '</h3><div class="muted-helper">' + escapeHtml(m.categoryLabel || m.kategori) + ' &middot; ' + escapeHtml(m.badgeText || m.tanggal || "—") + '</div></div><button type="button" class="btn btn-outline-slate btn-sm" onclick="app.closeModal()">Tutup Layar Penuh</button></div><div class="media-player-stage" style="margin:0">' + renderMediaPreviewHtml(m, idx, true) + '</div>', true);
     },
-    updMedia: function (k, v) { state.mediaForm[k] = v; if (k === "fileName") state.mediaError = null; },
-    pickSample: function (fn) { state.mediaForm.fileName = fn; state.mediaError = null; render(); },
-    uploadMedia: function () {
-      var fn = (state.mediaForm.fileName || "").trim();
-      var ext = (fn.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
-      if (["jpg", "jpeg", "png", "mp4"].indexOf(ext.toLowerCase()) === -1) {
-        state.mediaError = { banner: "Format berkas tidak didukung. Pilih JPG, PNG, atau MP4. Media tersimpan tetap aman.", field: "Format " + (ext.toUpperCase() || "berkas") + " tidak didukung." };
-        render(); return;
+    updMedia: function (k, v) {
+      state.mediaForm[k] = v;
+      if (k === "fileName") {
+        state.mediaForm.isLocalFile = false;
+        state.mediaForm.fileUrl = null;
+        state.mediaForm.fileType = null;
+        state.mediaForm.fileSize = 0;
+        state.mediaForm.fileExt = "";
+        state.mediaError = null;
       }
+    },
+    clearLocalFile: function () {
+      state.mediaForm.isLocalFile = false;
+      state.mediaForm.fileName = "";
+      state.mediaForm.fileUrl = null;
+      state.mediaForm.fileType = null;
+      state.mediaForm.fileSize = 0;
+      state.mediaForm.fileExt = "";
+      state.mediaError = null;
+      render();
+    },
+    handleLocalFile: function (file) {
+      if (!file) return;
+      var ext = (file.name.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
+      var low = ext.toLowerCase();
+      var allowedImg = ["jpg", "jpeg", "png", "webp"];
+      var allowedVid = ["mp4"];
+      if (allowedImg.indexOf(low) === -1 && allowedVid.indexOf(low) === -1) {
+        state.banner = null;
+        state.mediaForm.isLocalFile = false;
+        state.mediaForm.fileUrl = null;
+        state.mediaForm.fileType = null;
+        state.mediaForm.fileSize = 0;
+        state.mediaForm.fileName = file.name;
+        state.mediaError = {
+          banner: "Format berkas tidak didukung. Pilih JPG, PNG, WEBP, atau MP4. Media tersimpan tetap aman.",
+          field: "Format " + (ext ? ext.toUpperCase() : "berkas") + " tidak didukung."
+        };
+        render();
+        return;
+      }
+      state.mediaError = null;
+      state.mediaForm.fileName = file.name;
+      state.mediaForm.fileSize = file.size || 0;
+      state.mediaForm.fileExt = low;
+      state.mediaForm.isLocalFile = true;
+      if (allowedVid.indexOf(low) !== -1) {
+        state.mediaForm.fileType = "video_local";
+        state.mediaForm.fileUrl = URL.createObjectURL(file);
+        if (state.mediaForm.kategori === "Foto Observasi Fisik") state.mediaForm.kategori = "Video Aksi Calon";
+        render();
+      } else {
+        state.mediaForm.fileType = "photo";
+        state.mediaForm.kategori = "Foto Observasi Fisik";
+        if (file.size <= 1500000 && typeof FileReader !== "undefined") {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            state.mediaForm.fileUrl = ev.target.result;
+            render();
+          };
+          reader.onerror = function () {
+            state.mediaForm.fileUrl = URL.createObjectURL(file);
+            render();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          state.mediaForm.fileUrl = URL.createObjectURL(file);
+          render();
+        }
+      }
+    },
+    pickSample: function (fn) {
+      state.mediaForm.isLocalFile = false;
+      state.mediaForm.fileUrl = null;
+      state.mediaForm.fileType = null;
+      state.mediaForm.fileSize = 0;
+      state.mediaForm.fileName = fn;
+      if (extractYouTubeId(fn)) state.mediaForm.kategori = "Video Pertandingan";
+      else if (/\.jpg$/i.test(fn)) state.mediaForm.kategori = "Foto Observasi Fisik";
+      state.mediaError = null;
+      render();
+    },
+    uploadMedia: function () {
+      var mf = state.mediaForm;
+      var fn = (mf.fileName || "").trim();
       var db = getRawDB(), p = db.prospects.find(function (x) { return x.id === state.selectedId; });
       if (!p) return;
       p.media = p.media || [];
-      p.media.unshift({ id: "MD-" + Date.now(), type: ext.toLowerCase() === "mp4" ? "video_action" : "photo", categoryLabel: state.mediaForm.kategori, badgeText: state.mediaForm.tanggal, caption: fn });
+
+      if (mf.isLocalFile && mf.fileUrl) {
+        var localItem = {
+          id: "MD-" + Date.now(),
+          type: mf.fileType === "video_local" ? "video_local" : "photo",
+          categoryLabel: mf.kategori,
+          badgeText: mf.tanggal,
+          caption: fn,
+          url: mf.fileUrl
+        };
+        p.media.unshift(localItem);
+        if (p.status === "todo") p.status = "in_progress";
+        saveRawDB(db, "Mengunggah berkas lokal " + localItem.caption);
+        state.selectedMediaIdx = 0;
+        state.mediaError = null;
+        state.mediaForm.isLocalFile = false;
+        state.mediaForm.fileName = "";
+        state.mediaForm.fileUrl = null;
+        state.mediaForm.fileType = null;
+        state.mediaForm.fileSize = 0;
+        state.banner = { tone: "is-green", title: "Media berhasil diunggah", desc: localItem.caption + " ditambahkan." };
+        render();
+        return;
+      }
+
+      var ytId = extractYouTubeId(fn);
+      var isHttpUrl = /^https?:\/\/.+/i.test(fn);
+      var cleanPath = fn.split("?")[0];
+      var ext = (cleanPath.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
+      var isValidExt = ["jpg", "jpeg", "png", "webp", "mp4"].indexOf(ext.toLowerCase()) !== -1;
+      if (!ytId && !isValidExt && !(isHttpUrl && /\.(jpg|jpeg|png|webp)(\?|$)/i.test(fn))) {
+        state.banner = null;
+        state.mediaError = { banner: "Format berkas atau tautan tidak didukung. Gunakan JPG, PNG, WEBP, MP4, atau tautan YouTube. Media tersimpan tetap aman.", field: "Format " + (ext ? ext.toUpperCase() : "tautan") + " tidak didukung." };
+        render(); return;
+      }
+      var item;
+      if (ytId) {
+        item = { id: "MD-" + Date.now(), type: "video_game", categoryLabel: mf.kategori, badgeText: mf.tanggal, caption: "Highlight YouTube (" + ytId + ")", url: fn, youtubeId: ytId };
+      } else if (ext.toLowerCase() === "mp4") {
+        item = { id: "MD-" + Date.now(), type: "video_action", categoryLabel: mf.kategori, badgeText: mf.tanggal, caption: fn };
+      } else {
+        item = { id: "MD-" + Date.now(), type: "photo", categoryLabel: mf.kategori, badgeText: mf.tanggal, caption: isHttpUrl ? "Foto Observasi (" + (ext.toUpperCase() || "URL") + ")" : fn, url: isHttpUrl ? fn : undefined };
+      }
+      p.media.unshift(item);
       if (p.status === "todo") p.status = "in_progress";
-      saveRawDB(db, "Mengunggah media " + fn);
-      state.mediaError = null; state.banner = { tone: "is-green", title: "Media berhasil diunggah", desc: fn + " ditambahkan." }; render();
+      saveRawDB(db, "Mengunggah media " + item.caption);
+      state.selectedMediaIdx = 0;
+      state.mediaError = null;
+      state.banner = { tone: "is-green", title: "Media berhasil diunggah", desc: item.caption + " ditambahkan." };
+      render();
     },
     startCompareWith: function (id) { state.sc03.candIds = [id]; state.sc03.teamIds = []; state.sc03.validationMsg = null; navigate("sc03-select"); },
     togCand: function (id) {

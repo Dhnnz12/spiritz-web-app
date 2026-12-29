@@ -924,18 +924,21 @@ a {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+  align-items: end;
 }
 
 .form-grid-5 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
+  align-items: end;
 }
 
 .form-grid-6 {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
+  align-items: end;
 }
 
 .segmented-toggle {
@@ -956,9 +959,10 @@ a {
 }
 
 .seg-btn.is-selected {
-  background: var(--navy-500);
-  border-color: var(--navy-500);
-  color: #ffffff;
+  background: #f0f5ff;
+  border: 2px solid var(--navy-500);
+  color: var(--navy-500);
+  font-weight: 700;
 }
 
 /* ==========================================================================
@@ -1281,12 +1285,14 @@ a {
 }
 
 .st01-pad-btn.is-shot-hit {
-  background: var(--navy-500);
-  color: #ffffff;
+  background: var(--bg-subtle);
+  border-color: var(--navy-100);
+  color: var(--navy-500);
 }
 
 .st01-pad-btn.is-shot-hit:hover {
-  background: var(--navy-700);
+  background: var(--navy-50);
+  border-color: var(--navy-300);
 }
 
 .st01-pad-btn.is-shot-miss {
@@ -1313,9 +1319,13 @@ a {
 /* --- SC01/05 Media Pemantauan --- */
 .media-layout {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
+}
+
+.media-layout > * {
+  min-width: 0;
 }
 
 .media-player-stage {
@@ -1398,6 +1408,165 @@ a {
 .media-item-row.is-active {
   border-color: var(--navy-300);
   background: #f8fbff;
+}
+
+.media-embed-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #07111f;
+  margin-top: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.media-embed-frame iframe,
+.media-embed-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
+.media-embed-frame img {
+  object-fit: cover;
+}
+
+.media-embed-frame.is-fullscreen {
+  max-height: 460px;
+  margin-top: 0;
+}
+
+.media-embed-frame.is-fullscreen img {
+  object-fit: contain;
+  background: #07111f;
+}
+
+.media-stage-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--slate-300);
+}
+
+.media-yt-link {
+  color: #ffb36b;
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.media-yt-link:hover {
+  text-decoration: underline;
+}
+
+.media-thumb {
+  width: 52px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-light);
+  background: #0b192c;
+}
+
+.media-thumb-yt {
+  width: 52px;
+  height: 36px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: #0b192c;
+  color: #ffb36b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.media-embed-frame video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #07111f;
+}
+
+.media-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+  border: 1.5px dashed var(--slate-300);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.media-dropzone:hover,
+.media-dropzone.is-dragover {
+  border-color: var(--orange-500);
+  background: #fff7ed;
+}
+
+.media-dropzone.is-error {
+  border-color: var(--red-500, #dc2626);
+  background: #fef2f2;
+}
+
+.media-dropzone.has-file {
+  border-color: var(--navy-300);
+  background: #f0f9ff;
+}
+
+.media-dropzone-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-900, #0b192c);
+}
+
+.media-dropzone-sub {
+  font-size: 11.5px;
+  color: var(--slate-500);
+}
+
+.media-selected-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  text-align: left;
+}
+
+.media-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--slate-400);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.media-divider::before,
+.media-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
 }
 
 /* --- SC02/02 Detail Calon Pemain --- */
@@ -1547,9 +1716,10 @@ a {
 }
 
 .jump-pill.is-active {
-  background: var(--navy-500);
-  border-color: var(--navy-500);
-  color: #ffffff;
+  background: #f0f5ff;
+  border: 2px solid var(--navy-500);
+  color: var(--navy-500);
+  font-weight: 700;
 }
 
 .compare-section-row td {
