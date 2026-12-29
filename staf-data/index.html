@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staf Data (Connector) — Tim Basket Spiritz</title>
+  <link rel="stylesheet" href="/shared/spiritz-theme.css" />
+  <style>
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 56px; }
+    .notice {
+      background: var(--sp-orange-tint);
+      border: 1px solid #FED7AA;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #9A3412;
+      margin-bottom: 20px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; align-items: start; }
+    .card { background: #fff; border: 1px solid var(--sp-border); border-radius: 12px; overflow: hidden; box-shadow: var(--sp-shadow-sm); }
+    .head { background: var(--sp-navy); color: #fff; padding: 12px 16px; font-size: 12.5px; font-weight: 800; }
+    .body { padding: 16px; display: grid; gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--sp-text-secondary); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--sp-border-strong); font-size: 13px; }
+    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .player-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+      border-bottom: 1px solid #F1F5F9; font-size: 13px;
+    }
+    .player-row:last-child { border-bottom: none; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="sp-topbar">
+    <a href="/" class="sp-brand">
+      <span>TIM BASKET SPIRITZ — STAF DATA BRIDGE</span>
+    </a>
+    <div class="sp-topbar-actions">
+      <a href="/pelatih" class="sp-topbar-link">Buka Pelatih ↗</a>
+      <a href="/" class="sp-topbar-link">← Portal Peran</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="notice">
+      <strong>Catatan Opsi 2 (Tempat Kode Teman Bagian Staf Data):</strong><br/>
+      Ganti isi folder <code>/staf-data/</code> dengan file HTML/CSS/JS teman kelompokmu (ST01), lalu panggil <code>SpiritzStore.addPlayerGameLog(...)</code> dari <code>../shared/spiritz-store.js</code>.
+      Input laga baru di bawah ini otomatis menghitung ulang PPG/RPG/APG/FG% dan langsung tersinkron ke <strong>Pelatih</strong> &amp; angka pembanding <strong>SC03 Scout</strong>.
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="head">ST01 — INPUT LAGA BARU PEMAIN TIM</div>
+        <form class="body" id="stats-form">
+          <div>
+            <label>Pilih Pemain Tim</label>
+            <select id="s-player"></select>
+          </div>
+          <div class="row3" style="grid-template-columns: 1.4fr 1fr;">
+            <div><label>Lawan</label><input id="s-opp" value="Satria Muda DIY" required /></div>
+            <div><label>Tanggal</label><input type="date" id="s-date" value="2025-05-02" required /></div>
+          </div>
+          <div class="row3">
+            <div><label>PTS</label><input type="number" id="s-pts" value="24" min="0" required /></div>
+            <div><label>REB</label><input type="number" id="s-reb" value="6" min="0" required /></div>
+            <div><label>AST</label><input type="number" id="s-ast" value="7" min="0" required /></div>
+          </div>
+          <div class="row3">
+            <div><label>STL</label><input type="number" id="s-stl" value="2" min="0" /></div>
+            <div><label>BLK</label><input type="number" id="s-blk" value="1" min="0" /></div>
+            <div><label>TO</label><input type="number" id="s-to" value="1" min="0" /></div>
+          </div>
+          <div class="row3" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div><label>FGM / FGA</label><input id="s-fg" value="9/16" /></div>
+            <div><label>3PM / 3PA</label><input id="s-tp" value="3/6" /></div>
+            <div><label>FTM / FTA</label><input id="s-ft" value="3/4" /></div>
+          </div>
+          <button type="submit" class="sp-btn sp-btn-orange">Simpan Statistik Laga</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="head">RINGKASAN RATA-RATA TERBARU (SINKRON LIVE)</div>
+        <div id="players-summary"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/shared/spiritz-store.js"></script>
+  <script>
+    function parsePair(str) {
+      const [m, a] = String(str || '0/0').split('/').map(Number);
+      return [m || 0, Math.max(m || 0, a || 0)];
+    }
+
+    function renderPlayers() {
+      const players = SpiritzStore.getPlayers();
+      const sel = document.getElementById('s-player');
+      const current = sel.value || 'PL-04';
+      sel.innerHTML = players.map(p => `<option value="${p.id}" ${p.id === current ? 'selected' : ''}>#${p.number} ${p.name} (${p.position})</option>`).join('');
+
+      document.getElementById('players-summary').innerHTML = players.slice(0, 8).map(p => `
+        <div class="player-row">
+          <div>
+            <strong>#${p.number} ${p.name}</strong>
+            <div style="font-size:11.5px; color:var(--sp-text-muted);">${p.positionLabel} • ${p.gamesPlayed} Laga</div>
+          </div>
+          <div style="text-align:right; font-size:12px;">
+            <strong>${p.ppg.toFixed(1)} PPG</strong> • ${p.rpg.toFixed(1)} RPG • ${p.apg.toFixed(1)} APG
+            <div style="color:var(--sp-blue); font-weight:700;">FG% ${p.fgPct.toFixed(1)}%</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('stats-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const [fgm, fga] = parsePair(document.getElementById('s-fg').value);
+      const [tpm, tpa] = parsePair(document.getElementById('s-tp').value);
+      const [ftm, fta] = parsePair(document.getElementById('s-ft').value);
+      const updated = SpiritzStore.addPlayerGameLog(document.getElementById('s-player').value, {
+        opponent: document.getElementById('s-opp').value,
+        date: document.getElementById('s-date').value,
+        pts: document.getElementById('s-pts').value,
+        reb: document.getElementById('s-reb').value,
+        ast: document.getElementById('s-ast').value,
+        stl: document.getElementById('s-stl').value,
+        blk: document.getElementById('s-blk').value,
+        to: document.getElementById('s-to').value,
+        fgm, fga, tpm, tpa, ftm, fta, mp: 32
+      });
+      SpiritzStore.showToast(`Laga baru tersimpan! ${updated.name} kini ${updated.ppg.toFixed(1)} PPG (${updated.gamesPlayed} laga).`);
+      renderPlayers();
+    });
+
+    SpiritzStore.subscribe(renderPlayers);
+    renderPlayers();
+  </script>
+</body>
+</html>

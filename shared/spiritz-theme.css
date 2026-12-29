@@ -1,0 +1,264 @@
+/* ==========================================================================
+   TIM BASKET SPIRITZ — Shared Design System (Opsi 2 Unified Theme)
+   Dipakai bersama oleh: Portal Entry, Pelatih, Scout, dan Staf Data
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Brand Colors */
+  --sp-navy: #0B1528;
+  --sp-navy-dark: #070E1C;
+  --sp-navy-soft: #13223D;
+  --sp-blue: #1D4ED8;
+  --sp-blue-hover: #1E40AF;
+  --sp-blue-deep: #1E3A8A;
+  --sp-blue-tint: #EFF6FF;
+  --sp-blue-border: #BFDBFE;
+  --sp-orange: #F97316;
+  --sp-orange-hover: #EA580C;
+  --sp-orange-tint: #FFF7ED;
+
+  /* Neutrals */
+  --sp-bg: #F8FAFC;
+  --sp-surface: #FFFFFF;
+  --sp-border: #E2E8F0;
+  --sp-border-strong: #CBD5E1;
+  --sp-text: #0F172A;
+  --sp-text-secondary: #475569;
+  --sp-text-muted: #64748B;
+  --sp-text-subtle: #94A3B8;
+
+  /* Semantic Status & Grades */
+  --sp-green-bg: #DCFCE7;
+  --sp-green-text: #15803D;
+  --sp-green-border: #BBF7D0;
+
+  --sp-info-bg: #DBEAFE;
+  --sp-info-text: #1D4ED8;
+  --sp-info-border: #BFDBFE;
+
+  --sp-warn-bg: #FEF3C7;
+  --sp-warn-text: #B45309;
+  --sp-warn-border: #FDE68A;
+
+  --sp-danger-bg: #FEE2E2;
+  --sp-danger-text: #B91C1C;
+  --sp-danger-border: #FECACA;
+
+  --sp-gray-bg: #F1F5F9;
+  --sp-gray-text: #475569;
+  --sp-gray-border: #E2E8F0;
+
+  /* Radii & Shadows */
+  --sp-radius-sm: 8px;
+  --sp-radius-md: 10px;
+  --sp-radius-lg: 14px;
+  --sp-radius-xl: 18px;
+  --sp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --sp-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --sp-shadow-lg: 0 18px 40px rgba(11, 21, 40, 0.16);
+
+  /* Layout */
+  --sp-topbar-h: 58px;
+  --sp-sidebar-w: 228px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--sp-bg);
+  color: var(--sp-text);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.45;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Top Navigation Bar (Shared Brand Header) */
+.sp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--sp-topbar-h);
+  background: var(--sp-navy);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sp-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sp-brand-logo {
+  width: 34px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sp-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sp-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #E2E8F0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sp-topbar-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+/* Badges / Pills */
+.sp-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.sp-pill-green { background: var(--sp-green-bg); color: var(--sp-green-text); }
+.sp-pill-blue { background: var(--sp-info-bg); color: var(--sp-info-text); }
+.sp-pill-yellow { background: var(--sp-warn-bg); color: var(--sp-warn-text); }
+.sp-pill-red { background: var(--sp-danger-bg); color: var(--sp-danger-text); }
+.sp-pill-gray { background: var(--sp-gray-bg); color: var(--sp-gray-text); }
+.sp-pill-orange { background: #FFEDD5; color: #C2410C; }
+
+/* Shared Buttons */
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--sp-radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.sp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sp-btn-orange {
+  background: var(--sp-orange);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);
+}
+
+.sp-btn-orange:hover:not(:disabled) {
+  background: var(--sp-orange-hover);
+  transform: translateY(-1px);
+}
+
+.sp-btn-navy {
+  background: var(--sp-blue-deep);
+  color: #FFFFFF;
+}
+
+.sp-btn-navy:hover:not(:disabled) {
+  background: var(--sp-navy);
+}
+
+.sp-btn-soft {
+  background: var(--sp-blue-tint);
+  color: var(--sp-blue);
+  border-color: var(--sp-blue-border);
+}
+
+.sp-btn-soft:hover:not(:disabled) {
+  background: #DBEAFE;
+}
+
+.sp-btn-outline {
+  background: #FFFFFF;
+  color: var(--sp-text);
+  border-color: var(--sp-border-strong);
+}
+
+.sp-btn-outline:hover:not(:disabled) {
+  background: var(--sp-bg);
+}
+
+/* Toast Notification */
+.sp-toast-container {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.sp-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--sp-navy);
+  color: #FFFFFF;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--sp-shadow-lg);
+  border-left: 4px solid var(--sp-orange);
+  animation: spToastIn 0.22s ease;
+}
+
+@keyframes spToastIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
