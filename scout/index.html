@@ -3,145 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scout (Connector) — Tim Basket Spiritz</title>
-  <link rel="stylesheet" href="/shared/spiritz-theme.css" />
-  <style>
-    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 56px; }
-    .notice {
-      background: var(--sp-blue-tint);
-      border: 1px solid var(--sp-blue-border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      font-size: 13px;
-      color: var(--sp-blue-deep);
-      margin-bottom: 20px;
-    }
-    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
-    .card { background: #fff; border: 1px solid var(--sp-border); border-radius: 12px; overflow: hidden; box-shadow: var(--sp-shadow-sm); }
-    .head { background: var(--sp-navy); color: #fff; padding: 12px 16px; font-size: 12.5px; font-weight: 800; }
-    .body { padding: 16px; display: grid; gap: 12px; }
-    .task-item {
-      border: 1px solid var(--sp-border); border-radius: 10px; padding: 12px 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .task-item.active { border-color: var(--sp-blue); background: var(--sp-blue-tint); }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--sp-text-secondary); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--sp-border-strong); font-size: 13px;
-    }
-    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-  </style>
+  <title>Tim Basket Spiritz — Modul Scout (SC01–SC04)</title>
+
+  <!-- Google Fonts: Inter (sesuai Style Guide Figma Hi-Fi Scout) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/scout/style.css" />
 </head>
 <body>
-  <header class="sp-topbar">
-    <a href="/" class="sp-brand">
-      <span>TIM BASKET SPIRITZ — SCOUT BRIDGE</span>
-    </a>
-    <div class="sp-topbar-actions">
-      <a href="/pelatih" class="sp-topbar-link">Buka Pelatih ↗</a>
-      <a href="/" class="sp-topbar-link">← Portal Peran</a>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <div class="notice">
-      <strong>Catatan Opsi 2 (Tempat Kode Teman Bagian Scout):</strong><br/>
-      Ganti isi folder <code>/scout/</code> dengan file HTML/CSS/JS teman kelompokmu (SC01–SC04), lalu sambungkan ke <code>../shared/spiritz-store.js</code>.
-      Sementara menunggu, halaman bridge ini bisa langsung kamu pakai untuk menguji kirim laporan Grade A–E ke Dashboard Pelatih secara real-time.
-    </div>
-
-    <div class="grid">
-      <section class="card">
-        <div class="head">SC02 — DAFTAR PENUGASAN DARI PELATIH</div>
-        <div class="body" id="task-list"></div>
-      </section>
-
-      <section class="card">
-        <div class="head">SC01 / SC04 — KIRIM LAPORAN &amp; GRADE (A–E)</div>
-        <form class="body" id="report-form">
-          <div>
-            <label>Calon Pemain Dipilih</label>
-            <input id="r-name" readonly placeholder="Klik 'Pilih' pada daftar tugas di kiri" />
-          </div>
-          <div>
-            <label>Grade Rekomendasi (SC04)</label>
-            <select id="r-grade">
-              <option value="A">Grade A — Sangat Direkomendasikan</option>
-              <option value="B" selected>Grade B — Direkomendasikan</option>
-              <option value="C">Grade C — Pertimbangkan / Cukup</option>
-              <option value="D">Grade D — Kurang Direkomendasikan</option>
-              <option value="E">Grade E — Tidak Direkomendasikan</option>
-            </select>
-          </div>
-          <div class="row3">
-            <div><label>PPG</label><input type="number" step="0.1" id="r-ppg" value="18.5" /></div>
-            <div><label>RPG</label><input type="number" step="0.1" id="r-rpg" value="6.2" /></div>
-            <div><label>APG</label><input type="number" step="0.1" id="r-apg" value="4.4" /></div>
-          </div>
-          <div>
-            <label>Catatan Evaluasi Scout (SC01)</label>
-            <textarea id="r-notes" rows="3" placeholder="Tulis hasil observasi fisik, tembakan, dan defense..."></textarea>
-          </div>
-          <button type="submit" class="sp-btn sp-btn-orange" id="r-submit" disabled>Kirim Laporan ke Pelatih</button>
-        </form>
-      </section>
-    </div>
-  </main>
-
-  <script src="/shared/spiritz-store.js"></script>
-  <script>
-    let selectedId = null;
-
-    function renderTasks() {
-      const pending = SpiritzStore.getProspects().filter(p => p.status === 'todo' || p.status === 'in_progress');
-      const wrap = document.getElementById('task-list');
-      if (!pending.length) {
-        wrap.innerHTML = '<p style="color:#64748B; font-size:13px; margin:0;">Semua calon yang ditugaskan sudah selesai dipantau. Tambahkan tugas baru dari halaman Pelatih.</p>';
-        return;
-      }
-      wrap.innerHTML = pending.map(p => `
-        <div class="task-item ${p.id === selectedId ? 'active' : ''}">
-          <div>
-            <div style="font-weight:700; font-size:13.5px; color:var(--sp-navy);">${p.name}</div>
-            <div style="font-size:12px; color:var(--sp-text-muted);">${p.lastTeam} • ${p.position} • Scout: ${p.assignedScoutName}</div>
-            ${p.coachNotes ? `<div style="font-size:11.5px; color:var(--sp-blue); margin-top:3px;">Catatan Pelatih: "${p.coachNotes}"</div>` : ''}
-          </div>
-          <button class="sp-btn sp-btn-soft" style="padding:7px 12px; font-size:12px;" data-pick="${p.id}">Pilih</button>
+  <div class="app-shell">
+    <!-- Top Header Navy Shell (#0B192C) + Crest Tim Basket Spiritz (sesuai Figma) -->
+    <header class="topbar">
+      <div class="topbar-brand" onclick="app.navigate('sc02-list')" title="Kembali ke Calon Pemain Saya">
+        <div class="topbar-crest" aria-hidden="true">
+          <svg width="46" height="48" viewBox="0 0 46 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.875 6.52164L23 2.20914L43.125 6.52164V22.3341C43.125 31.9175 36.4167 39.5841 23 45.3341C9.58333 39.5841 2.875 31.9175 2.875 22.3341V6.52164Z" fill="#0B192C" stroke-width="4.3202" stroke="white" />
+            <path d="M23 35.2716C30.9391 35.2716 37.375 28.8357 37.375 20.8966C37.375 12.9575 30.9391 6.52164 23 6.52164C15.0609 6.52164 8.625 12.9575 8.625 20.8966C8.625 28.8357 15.0609 35.2716 23 35.2716Z" fill="#F97316" />
+            <path d="M8.625 20.8966H37.375M23 6.52164V35.2716M12.9375 9.39664C20.6042 17.0633 20.6042 24.73 12.9375 32.3966M33.0625 9.39664C25.3958 17.0633 25.3958 24.73 33.0625 32.3966" stroke-width="4.3202" stroke="#0B192C" />
+          </svg>
         </div>
-      `).join('');
+        <span class="topbar-title">TIM BASKET SPIRITZ</span>
+      </div>
+    </header>
 
-      wrap.querySelectorAll('[data-pick]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedId = btn.dataset.pick;
-          const item = SpiritzStore.getProspectById(selectedId);
-          document.getElementById('r-name').value = `${item.name} (${item.lastTeam})`;
-          document.getElementById('r-submit').disabled = false;
-          renderTasks();
-        });
-      });
-    }
+    <div class="app-body">
+      <!-- Left Sidebar Navigasi Utama Scout (224px fixed sesuai Figma) -->
+      <aside class="sidebar" aria-label="Menu Utama Scout">
+        <div class="sidebar-top">
+          <div class="sidebar-caption" id="sidebar-caption">MENU UTAMA SCOUT</div>
+          <nav class="sidebar-nav" id="sidebar-nav">
+            <!-- SC02: Calon Pemain Saya -->
+            <button type="button" class="nav-item" data-nav-group="sc02" onclick="app.navigate('sc02-list')">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="19" height="20" viewBox="0 0 19 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5.33939 2.78331C6.79646 1.86434 8.49095 1.49604 10.1596 1.73564C11.8283 1.97524 13.3777 2.80932 14.5672 4.10831L10.2436 8.82498M3.05536 4.99998H3.063M1.74911 8.01665C1.46273 9.2892 1.45546 10.6175 1.7279 11.8937C2.00034 13.1699 2.5448 14.358 3.3171 15.3616C4.08939 16.3652 5.06774 17.1559 6.17272 17.6697C7.27769 18.1834 8.47815 18.4057 9.67663 18.3184C10.8751 18.2311 12.0378 17.8367 13.0704 17.1672C14.1029 16.4978 14.9762 15.5721 15.6194 14.4654C16.2625 13.3588 16.6573 12.1022 16.7718 10.7978C16.8863 9.49347 16.7172 8.17803 16.2783 6.95831M12.4054 6.46665C11.9658 5.98428 11.4405 5.60484 10.8619 5.35154C10.2832 5.09824 9.66326 4.9764 9.03994 4.99348C8.41663 5.01057 7.80306 5.16622 7.23679 5.4509C6.67051 5.73558 6.16344 6.14332 5.74659 6.64916C5.32974 7.155 5.01188 7.7483 4.81247 8.39277C4.61305 9.03724 4.53627 9.71932 4.58682 10.3973C4.63737 11.0752 4.81419 11.7348 5.10646 12.3356C5.39873 12.9365 5.8003 13.4659 6.28661 13.8916M9.16647 15H9.17411M13.7422 9.71664C13.7837 10.5095 13.6516 11.3017 13.3567 12.0277C13.0618 12.7537 12.6126 13.3927 12.0463 13.8916M10.6943 9.99998C10.6943 10.9205 10.0102 11.6666 9.16647 11.6666C8.3227 11.6666 7.6387 10.9205 7.6387 9.99998C7.6387 9.0795 8.3227 8.33331 9.16647 8.33331C10.0102 8.33331 10.6943 9.0795 10.6943 9.99998Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span>Calon Pemain Saya</span>
+            </button>
 
-    document.getElementById('report-form').addEventListener('submit', e => {
-      e.preventDefault();
-      if (!selectedId) return;
-      SpiritzStore.submitScoutReport(selectedId, {
-        grade: document.getElementById('r-grade').value,
-        ppg: document.getElementById('r-ppg').value,
-        rpg: document.getElementById('r-rpg').value,
-        apg: document.getElementById('r-apg').value,
-        notes: document.getElementById('r-notes').value || 'Pemain memiliki konsistensi baik selama pemantauan resmi.'
-      });
-      SpiritzStore.showToast('Laporan Scout terkirim! Otomatis muncul di Daftar Laporan Scout Pelatih.');
-      selectedId = null;
-      document.getElementById('r-name').value = '';
-      document.getElementById('r-notes').value = '';
-      document.getElementById('r-submit').disabled = true;
-      renderTasks();
-    });
+            <!-- SC01: Laporan Scout -->
+            <button type="button" class="nav-item" data-nav-group="sc01" onclick="app.navigate('sc01-list')">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10.6479 1.66666H7.80841C7.43186 1.66666 7.07075 1.84226 6.80449 2.15482C6.53823 2.46738 6.38865 2.8913 6.38865 3.33333V12.5C6.38865 12.942 6.53823 13.3659 6.80449 13.6785C7.07075 13.9911 7.43186 14.1667 7.80841 14.1667H13.4874C13.864 14.1667 14.2251 13.9911 14.4913 13.6785C14.7576 13.3659 14.9072 12.942 14.9072 12.5V6.66666M10.6479 1.66666C10.8729 1.66601 11.0957 1.71767 11.3036 1.81865C11.5114 1.91963 11.7002 2.06793 11.859 2.255L14.406 5.245C14.5654 5.43139 14.6917 5.65298 14.7777 5.89699C14.8637 6.141 14.9077 6.40259 14.9072 6.66666M10.6479 1.66666V5.83333C10.6479 6.05434 10.7227 6.2663 10.8558 6.42258C10.989 6.57887 11.1695 6.66666 11.3578 6.66666H14.9072M3.54915 5.83333C3.17261 5.83333 2.81149 6.00892 2.54523 6.32148C2.27898 6.63405 2.12939 7.05797 2.12939 7.5V16.6667C2.12939 17.1087 2.27898 17.5326 2.54523 17.8452C2.81149 18.1577 3.17261 18.3333 3.54915 18.3333H9.22816C9.47737 18.3333 9.72219 18.2563 9.93802 18.11C10.1538 17.9637 10.3331 17.7534 10.4577 17.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span>Laporan Scout</span>
+            </button>
 
-    SpiritzStore.subscribe(renderTasks);
-    renderTasks();
-  </script>
+            <!-- SC03: Bandingkan Pemain -->
+            <button type="button" class="nav-item" data-nav-group="sc03" onclick="app.navigate('sc03-select')">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4.1665 7.5C5.54722 7.5 6.6665 6.38071 6.6665 5C6.6665 3.61929 5.54722 2.5 4.1665 2.5C2.78579 2.5 1.6665 3.61929 1.6665 5C1.6665 6.38071 2.78579 7.5 4.1665 7.5ZM4.1665 7.5V13.3333C4.1665 13.7754 4.3421 14.1993 4.65466 14.5118C4.96722 14.8244 5.39114 15 5.83317 15H9.99984M9.99984 5H14.1665C14.6085 5 15.0325 5.17559 15.345 5.48816C15.6576 5.80072 15.8332 6.22464 15.8332 6.66667V12.5M12.4998 2.5L9.99984 5L12.4998 7.5M15.8332 12.5C14.4525 12.5 13.3332 13.6193 13.3332 15C13.3332 16.3807 14.4525 17.5 15.8332 17.5C17.2139 17.5 18.3332 16.3807 18.3332 15C18.3332 13.6193 17.2139 12.5 15.8332 12.5ZM7.49984 17.5L9.99984 15L7.49984 12.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span>Bandingkan Pemain</span>
+            </button>
+
+            <!-- SC04: Rekomendasi ke Pelatih -->
+            <button type="button" class="nav-item" data-nav-group="sc04" onclick="app.navigate('sc04-list')">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10.8333 15.8333L15.8333 10.8333M12.0833 14.5833L2.98833 5.48833C2.67575 5.17585 2.50009 4.75199 2.5 4.31V2.5H4.31C4.75199 2.50009 5.17585 2.67575 5.48833 2.98833L14.5833 12.0833M12.3567 5.14333L14.5117 2.98833C14.8242 2.67575 15.248 2.50009 15.69 2.5H17.5V4.31C17.4999 4.75199 17.3242 5.17585 17.0117 5.48833L14.8567 7.64333M13.3333 13.3333L16.6667 16.6667M15.8333 17.5L17.5 15.8333M4.16667 11.6667L7.5 15M4.16667 17.5L2.5 15.8333M6.25 13.75L3.33333 16.6667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span>Rekomendasi ke Pelatih</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Kartu Profil Scout (Bawah Kiri Sidebar persis Figma) -->
+        <div class="sidebar-footer">
+          <div class="scout-profile-card">
+            <div class="scout-name">Hibrizi Fathin</div>
+            <div class="scout-role">Scout</div>
+          </div>
+          <div class="demo-controls">
+            <a href="/" class="demo-link-btn" title="Kembali ke Portal Pilih Peran Tim Basket Spiritz">&larr; Ganti Peran</a>
+            <button type="button" class="demo-link-btn" onclick="app.toggleEmptyDemo()" id="btn-empty-demo" title="Simulasi SC02/A1 Belum ada penugasan">Kosong</button>
+            <button type="button" class="demo-link-btn" onclick="app.resetDemoData()" title="Reset data localStorage bersama">Reset</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Konten Dinamis per Layar -->
+      <main class="main-content" id="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Root Modal Konfirmasi / Layar Penuh Media -->
+  <div class="modal-backdrop is-hidden" id="modal-root" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog" id="modal-dialog"></div>
+  </div>
+
+  <!-- Single Source of Truth Bersama (Pelatih / Scout / Staf Data) -->
+  <script src="/shared/spiritz-store.js"></script>
+  <script src="/scout/script.js"></script>
 </body>
 </html>
