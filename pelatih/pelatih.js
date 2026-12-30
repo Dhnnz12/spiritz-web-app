@@ -453,7 +453,7 @@
         <div class="card-head-dark">
           <span>${esc(cardTitle)}</span>
           <div class="meta-right">
-            <span>Rata-rata: <strong style="color:#93C5FD;">${fmt1(avgVal)} ${mInfo.unit}</strong></span>
+            <span>Rata-rata: <strong style="color:#93C5FD;">${filtered.length ? fmt1(avgVal) + ' ' + mInfo.unit : '—'}</strong></span>
             <label style="display:flex; align-items:center; gap:6px;">
               <span>Metrik:</span>
               <select id="f-metric">
@@ -565,8 +565,14 @@
     if (applyBtn) {
       applyBtn.addEventListener('click', () => {
         if (state.statsMode === 'range') {
-          state.statsFrom = Number(document.getElementById('f-from').value);
-          state.statsTo = Number(document.getElementById('f-to').value);
+          let f = Number(document.getElementById('f-from').value);
+          let t = Number(document.getElementById('f-to').value);
+          if (f > t) {
+            const tmp = f; f = t; t = tmp;
+            Store.showToast(`Rentang laga disesuaikan menjadi Laga ${f} s/d Laga ${t}.`);
+          }
+          state.statsFrom = f;
+          state.statsTo = t;
         } else if (state.statsMode === 'lastN') {
           state.statsLastN = Number(document.getElementById('f-lastn').value);
         } else if (state.statsMode === 'month') {
@@ -761,7 +767,7 @@
                 ${selected.map(p => `<td>${fmt1(p.bpg)} / ${fmt1(p.spg)} / ${fmt1(p.tpg)}</td>`).join('')}
               </tr>
 
-              <tr class="cat-row"><td colspan="${colSpan}">KATEGORI: TEMBAKAN &amp; AKURASI (SRS)</td></tr>
+              <tr class="cat-row"><td colspan="${colSpan}">KATEGORI: TEMBAKAN &amp; AKURASI</td></tr>
               <tr>
                 <td class="cell-strong">FG / FGA (FG%)</td>
                 ${selected.map(p => `<td>${fmt1(p.fgMade)} / ${fmt1(p.fgAtt)} (${fmt1(p.fgPct)}%)</td>`).join('')}
@@ -1121,7 +1127,7 @@
       ${renderPagination(state.lsPage, total, state.lsPerPage, 'laporan scout masuk')}
     `;
 
-    document.getElementById('btn-ls-assign').addEventListener('click', () => setView('tugaskan-scout', { assignTargetId: null }));
+    document.getElementById('btn-ls-assign').addEventListener('click', () => setView('tugaskan-scout', { assignTargetId: null, assignSelectedScoutId: 'SC-01' }));
     document.getElementById('ls-search').addEventListener('input', e => {
       state.lsSearch = e.target.value; state.lsPage = 1; renderLaporanScout();
       const el = document.getElementById('ls-search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
@@ -1166,7 +1172,10 @@
           <button class="back-btn" id="btn-back-ls" title="Kembali ke daftar">←</button>
           <h1 class="page-title">Laporan Scout</h1>
         </div>
-        <button class="sp-btn sp-btn-orange" id="btn-detail-trial">${c.followUpStatus === 'Dipanggil Trial' ? '✓ Dipanggil Trial' : 'Panggil Trial'}</button>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          ${c.followUpStatus && c.followUpStatus !== 'Menunggu Keputusan' ? followUpPill(c.followUpStatus) : ''}
+          <button class="sp-btn sp-btn-orange" id="btn-detail-trial">${c.followUpStatus === 'Dipanggil Trial' ? '✓ Dipanggil Trial' : (c.followUpStatus && c.followUpStatus !== 'Menunggu Keputusan' ? 'Ubah Keputusan' : 'Panggil Trial')}</button>
+        </div>
       </div>
 
       <div class="report-hero">
@@ -1257,16 +1266,27 @@
           </div>
         </div>
         <div class="gallery-grid">
-          ${mediaFiltered.map(m => {
+          ${mediaFiltered.map((m, idx) => {
             const isVideo = m.type !== 'photo';
+            const ytMatch = (m.url || '').match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+            const ytId = m.youtubeId || (ytMatch ? ytMatch[1] : '');
+            const photoSrc = (m.url && /^(https?:\/\/|\/scout\/assets\/|data:image\/|blob:)/i.test(m.url))
+              ? m.url
+              : ((m.caption || '').toLowerCase().includes('aksi') || (m.caption || '').toLowerCase().includes('wing')
+                ? '/scout/assets/foto_aksi_basket.jpg'
+                : '/scout/assets/foto_observasi_fisik.jpg');
+            const fallbackYt = m.type === 'video_game' ? 'X4qNHd1_wgg' : (idx % 2 === 0 ? 'UOg6Mf_Hg1Y' : 'bWp6KcDu9-c');
+            const thumbYtId = ytId || fallbackYt;
             return `
               <button class="media-card" data-open-media="${m.id}">
-                <div class="media-thumb ${isVideo ? 'video' : 'photo'}">
+                <div class="media-thumb ${isVideo ? 'video' : 'photo'}" style="position:relative; overflow:hidden; padding:0;">
                   ${isVideo
-                    ? `<span class="media-play">▶</span>`
-                    : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>${esc(m.badgeText)}</span>`
+                    ? (m.type === 'video_local'
+                      ? `<span class="media-play" style="position:relative; z-index:2;">▶</span><span style="position:relative; z-index:2; font-size:11px; font-weight:700; margin-left:6px;">MP4</span>`
+                      : `<img src="https://img.youtube.com/vi/${esc(thumbYtId)}/hqdefault.jpg" alt="${esc(m.caption)}" style="width:100%; height:100%; object-fit:cover; opacity:0.85;" /><span class="media-play" style="position:absolute;">▶</span>`)
+                    : `<img src="${esc(photoSrc)}" alt="${esc(m.caption)}" style="width:100%; height:100%; object-fit:cover;" />`
                   }
-                  <span class="media-expand" title="Perbesar">⤢</span>
+                  <span class="media-expand" title="Perbesar" style="z-index:3;">⤢</span>
                 </div>
                 <div class="media-caption">${esc(m.caption)}</div>
               </button>
@@ -1291,17 +1311,26 @@
         const m = mediaAll.find(item => item.id === btn.dataset.openMedia);
         if (!m) return;
         const isVideo = m.type !== 'photo';
+        const ytMatch = (m.url || '').match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+        const ytId = m.youtubeId || (ytMatch ? ytMatch[1] : (m.type === 'video_game' ? 'X4qNHd1_wgg' : 'UOg6Mf_Hg1Y'));
+        const photoSrc = (m.url && /^(https?:\/\/|\/scout\/assets\/|data:image\/|blob:)/i.test(m.url))
+          ? m.url
+          : ((m.caption || '').toLowerCase().includes('aksi') || (m.caption || '').toLowerCase().includes('wing')
+            ? '/scout/assets/foto_aksi_basket.jpg'
+            : '/scout/assets/foto_observasi_fisik.jpg');
+        const previewHtml = !isVideo
+          ? `<div style="border-radius:12px; overflow:hidden; background:#07111f; margin-bottom:14px;"><img src="${esc(photoSrc)}" alt="${esc(m.caption)}" style="width:100%; max-height:360px; object-fit:contain; display:block;" /></div>`
+          : (m.type === 'video_local' && m.url
+            ? `<div style="border-radius:12px; overflow:hidden; background:#07111f; margin-bottom:14px;"><video src="${esc(m.url)}" controls playsinline style="width:100%; max-height:360px; display:block;"></video></div>`
+            : `<div style="border-radius:12px; overflow:hidden; background:#07111f; margin-bottom:10px; aspect-ratio:16/9;"><iframe src="https://www.youtube.com/embed/${esc(ytId)}?rel=0" title="${esc(m.caption)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%; height:100%; border:0; display:block;"></iframe></div><div style="text-align:right; margin-bottom:10px;"><a href="https://www.youtube.com/watch?v=${esc(ytId)}" target="_blank" rel="noopener noreferrer" style="font-size:12px; font-weight:700; color:var(--sp-orange);">Buka di YouTube ↗</a></div>`);
         openModal(`
           <div class="modal-header">
             <h3 class="modal-title">${esc(m.caption)}</h3>
             <button class="modal-close" data-close-modal>×</button>
           </div>
           <div class="modal-body">
-            <div style="height:220px; border-radius:12px; background:${isVideo ? 'var(--sp-navy)' : 'var(--sp-blue-tint)'}; color:${isVideo ? '#FFFFFF' : 'var(--sp-blue-deep)'}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;">
-              ${isVideo ? '<div class="media-play" style="width:52px; height:52px; font-size:20px;">▶</div>' : '<div style="font-size:24px; font-weight:800;">' + esc(m.badgeText) + '</div>'}
-              <div style="font-size:12px; opacity:0.8;">${esc(m.categoryLabel)} • Pratinjau Simulasi</div>
-            </div>
-            <p style="margin:0; font-size:13px; color:var(--sp-text-secondary);">${esc(m.detail)}</p>
+            ${previewHtml}
+            <p style="margin:0; font-size:13px; color:var(--sp-text-secondary);">${esc(m.detail || m.categoryLabel || '')}</p>
           </div>
           <div class="modal-footer">
             <button class="sp-btn sp-btn-navy" data-close-modal>Tutup Pratinjau</button>
@@ -1357,7 +1386,7 @@
               ${pageItems.length ? pageItems.map(c => {
                 let actionBtn = '';
                 if (c.status === 'unassigned') {
-                  actionBtn = `<button class="sp-btn sp-btn-orange" style="padding:7px 14px; font-size:12px;" data-assign-id="${c.id}">Assign Scout</button>`;
+                  actionBtn = `<button class="sp-btn sp-btn-orange" style="padding:7px 12px; font-size:12px; white-space:nowrap;" data-assign-id="${c.id}">Tugaskan Scout</button>`;
                 } else if (c.status === 'todo') {
                   actionBtn = `<button class="sp-btn sp-btn-soft" style="padding:7px 14px; font-size:12px;" data-assign-id="${c.id}">Ubah Tugas</button>`;
                 } else if (c.status === 'in_progress') {
@@ -1531,7 +1560,7 @@
         });
         Store.showToast(`Calon baru "${name}" berhasil ditugaskan ke Scout (muncul di SC02).`);
       }
-      setView('pemantauan-calon', { pcPage: 1, pcStatus: 'ALL' });
+      setView('pemantauan-calon', { pcPage: 1, pcStatus: 'ALL', pcSearch: '' });
     });
   }
 

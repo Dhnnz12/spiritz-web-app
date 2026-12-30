@@ -819,10 +819,15 @@
       }).join("") + "</tr>";
     }).join("");
 
+    var activeCmpTab = state.sc03.activeTab || "profil";
     return '<div class="breadcrumb" id="cmp-top"><span class="breadcrumb-link" onclick="app.navigate(\'sc03-select\')">Bandingkan Pemain</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Hasil Perbandingan</span></div>' +
       '<div class="page-header-row"><div class="page-title-group"><h1 class="page-title">Hasil Perbandingan Pemain</h1><p class="page-subtitle">Selisih dibandingkan dengan <strong>' + escapeHtml(bench.name) + '</strong> dari Tim Basket Spiritz.</p></div><div class="page-actions"><button type="button" class="btn btn-outline-slate" onclick="app.navigate(\'sc03-select\')">&larr; Pilih Ulang</button><button type="button" class="btn btn-orange" onclick="app.recFromCompare()">Beri Rekomendasi</button></div></div>' +
       (incomplete ? '<div class="alert-banner is-amber"><div><div class="alert-title">Data ' + escapeHtml(incomplete.name.split(" ")[0]) + ' belum lengkap</div><div class="alert-desc">Tanda &mdash; berarti data belum tersedia. Nilai tersebut tidak dihitung sebagai nol.</div></div><button type="button" class="btn btn-outline-slate btn-sm" onclick="app.navigate(\'sc01-ringkasan\', \'' + incomplete.id + '\')">Lengkapi Data</button></div>' : "") +
-      '<div class="section-jump-pills"><button type="button" class="jump-pill is-active" onclick="document.getElementById(\'cmp-profil\').scrollIntoView({behavior:\'smooth\'})">Profil dan fisik (5)</button><button type="button" class="jump-pill" onclick="document.getElementById(\'cmp-kontrib\').scrollIntoView({behavior:\'smooth\'})">Kontribusi laga (6)</button><button type="button" class="jump-pill" onclick="document.getElementById(\'cmp-efek\').scrollIntoView({behavior:\'smooth\'})">Efektivitas tembakan (9)</button></div>' +
+      '<div class="module-tabs" role="tablist">' +
+      '<button type="button" role="tab" class="module-tab' + (activeCmpTab === "profil" ? " is-active" : "") + '" onclick="app.jumpCompareTab(\'profil\', \'cmp-profil\')">Profil dan fisik (5)</button>' +
+      '<button type="button" role="tab" class="module-tab' + (activeCmpTab === "kontrib" ? " is-active" : "") + '" onclick="app.jumpCompareTab(\'kontrib\', \'cmp-kontrib\')">Kontribusi laga (6)</button>' +
+      '<button type="button" role="tab" class="module-tab' + (activeCmpTab === "efek" ? " is-active" : "") + '" onclick="app.jumpCompareTab(\'efek\', \'cmp-efek\')">Efektivitas tembakan (9)</button>' +
+      '</div>' +
       '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>Parameter</th>' + subs.map(function (x) { return "<th><div>" + escapeHtml(x.name) + " &middot; " + x.pos + '</div><div style="font-size:11px;font-weight:400;color:var(--slate-300)">' + x.sub + "</div></th>"; }).join("") + "</tr></thead><tbody>" + tbody + "</tbody></table></div></div>";
   }
 
@@ -1208,7 +1213,14 @@
       if (!state.sc03.candIds.length || !state.sc03.teamIds.length) {
         state.sc03.validationMsg = { title: "Pilihan belum lengkap", desc: "Pilih minimal 1 calon pemain dan 1 pemain tim sebagai pembanding." }; render(); return;
       }
+      state.sc03.activeTab = "profil";
       navigate("sc03-result");
+    },
+    jumpCompareTab: function (tabKey, elId) {
+      state.sc03.activeTab = tabKey;
+      render();
+      var el = document.getElementById(elId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     },
     recFromCompare: function () {
       var ids = state.sc03.candIds;
