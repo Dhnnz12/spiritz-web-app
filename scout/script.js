@@ -351,7 +351,7 @@
       renderBanner() +
       '<div class="detail-top-grid">' +
       '<div class="card"><h2 class="card-title">Identitas dan Profil Awal</h2><p class="card-subtitle">Data penugasan dari pelatih</p>' +
-      '<div style="display:flex;align-items:center;gap:16px;margin-top:16px"><div class="player-avatar is-lg">' + escapeHtml(getInitials(p.name)) + '</div><div><div style="font-size:17px;font-weight:700">' + escapeHtml(p.name) + '</div><div class="muted-helper">' + escapeHtml(p.lastTeam) + "</div></div></div>" +
+      '<div style="display:flex;align-items:center;gap:16px;margin-top:16px">' + renderAvatarHtml(p, "is-lg") + '<div><div style="font-size:17px;font-weight:700">' + escapeHtml(p.name) + '</div><div class="muted-helper">' + escapeHtml(p.lastTeam) + "</div></div></div>" +
       '<div class="detail-kv-grid">' +
       '<div><div class="kv-label">Scout Ditugaskan</div><div class="kv-value">' + escapeHtml(p.assignedScoutName || "Hibrizi Fathin") + "</div></div>" +
       '<div><div class="kv-label">Posisi</div><div class="kv-value">' + escapeHtml(p.positionLabel || p.position) + "</div></div>" +
@@ -433,7 +433,7 @@
       '<div class="page-header-row"><div class="page-title-line">' + renderBackBtn("sc01-list") + '<h1 class="page-title">Laporan Scout: ' + escapeHtml(p.name) + '</h1></div><div class="page-actions">' + doneBtn + "</div></div>" +
       renderSc01Tabs("sc01-ringkasan", p) + renderBanner() +
       '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--border-light)">' +
-      '<div style="display:flex;align-items:center;gap:16px"><div class="player-avatar is-navy">' + escapeHtml(getInitials(p.name)) + '</div><div><div style="font-size:17px;font-weight:700">' + escapeHtml(p.name) + '</div><div class="muted-helper">' + escapeHtml(p.lastTeam) + " &bull; " + escapeHtml(p.positionLabel || p.position) + "</div></div></div>" +
+      '<div style="display:flex;align-items:center;gap:16px">' + renderAvatarHtml(p, "is-navy") + '<div><div style="font-size:17px;font-weight:700">' + escapeHtml(p.name) + '</div><div class="muted-helper">' + escapeHtml(p.lastTeam) + " &bull; " + escapeHtml(p.positionLabel || p.position) + "</div></div></div>" +
       '<button type="button" class="btn btn-outline" onclick="app.navigate(\'sc01-profil\', \'' + p.id + '\')">Lengkapi Profil</button></div>' +
       '<div class="stat-grid-5" style="margin-top:16px">' +
       '<div><div class="kv-label">Tinggi badan</div><div style="font-size:17px;font-weight:700;margin-top:4px">' + (p.heightCm ? p.heightCm + " cm" : "—") + "</div></div>" +
@@ -454,6 +454,8 @@
     if (!p) return;
     var src = p.profileDraft || {
       name: p.name, lastTeam: p.lastTeam, position: p.position,
+      gender: p.gender || "Laki-laki",
+      photoUrl: p.photoUrl || "",
       heightCm: p.heightCm != null ? String(p.heightCm) : "",
       weightKg: p.weightKg != null ? String(p.weightKg) : "",
       wingspanCm: p.wingspanCm != null ? String(p.wingspanCm) : "",
@@ -462,6 +464,15 @@
     };
     state.profileForm = JSON.parse(JSON.stringify(src));
     state.isProfileDirty = false;
+  }
+
+  function renderAvatarHtml(p, extraCls, customUrl) {
+    var src = customUrl !== undefined ? customUrl : (p.photoUrl || "");
+    var cls = "player-avatar" + (extraCls ? " " + extraCls : "");
+    if (src) {
+      return '<div class="' + cls + '" style="overflow:hidden;padding:0;"><img src="' + escapeHtml(src) + '" alt="' + escapeHtml(p.name) + '" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>';
+    }
+    return '<div class="' + cls + '">' + escapeHtml(getInitials(p.name)) + '</div>';
   }
 
   function renderSc01Profil() {
@@ -475,11 +486,23 @@
       renderSc01Tabs("sc01-profil", p) +
       (p.profileDraft ? '<div class="alert-banner is-blue"><div><div class="alert-title">Draf perubahan profil dimuat</div><div class="alert-desc">Anda sedang melanjutkan draf yang tersimpan sebelumnya.</div></div></div>' : "") +
       renderBanner() +
-      '<div class="card"><h2 class="card-title" style="margin-bottom:16px">Identitas Calon Pemain</h2><div class="form-grid-2">' +
+      '<div class="card"><h2 class="card-title" style="margin-bottom:16px">Identitas Calon Pemain</h2>' +
+      '<div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;">' +
+      '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:96px;flex-shrink:0;">' +
+      renderAvatarHtml(p, "is-lg", f.photoUrl) +
+      '<input id="prof-photo-input" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="app.pickProfPhoto(this.files && this.files[0])" />' +
+      '<button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="document.getElementById(\'prof-photo-input\').click()">Ganti Foto</button>' +
+      (f.photoUrl ? '<button type="button" style="background:none;border:0;color:var(--slate-500);font-size:11px;cursor:pointer;padding:0;" onclick="app.clearProfPhoto()">Hapus foto</button>' : '') +
+      '</div>' +
+      '<div class="form-grid-2" style="flex:1;min-width:260px;">' +
       '<div class="field-group"><label class="field-label">Nama lengkap *</label><input class="input" value="' + escapeHtml(f.name) + '" oninput="app.updProf(\'name\', this.value)" /></div>' +
       '<div class="field-group"><label class="field-label">Tim terakhir / asal *</label><input class="input" value="' + escapeHtml(f.lastTeam) + '" oninput="app.updProf(\'lastTeam\', this.value)" /></div>' +
+      '<div class="field-group"><label class="field-label">Jenis kelamin *</label><div class="segmented-toggle">' +
+      '<button type="button" class="seg-btn' + (f.gender === "Laki-laki" ? " is-selected" : "") + '" onclick="app.setProfGender(\'Laki-laki\')">Laki-laki</button>' +
+      '<button type="button" class="seg-btn' + (f.gender === "Perempuan" ? " is-selected" : "") + '" onclick="app.setProfGender(\'Perempuan\')">Perempuan</button>' +
+      '</div></div>' +
       '<div class="field-group"><label class="field-label">Posisi bermain *</label><select class="select" onchange="app.updProf(\'position\', this.value)">' + POSITIONS.map(function (pos) { return '<option value="' + pos.code + '"' + (f.position === pos.code ? " selected" : "") + ">" + pos.label + "</option>"; }).join("") + "</select></div>" +
-      "</div></div>" +
+      '</div></div></div>' +
       '<div class="card"><h2 class="card-title">Pengukuran Fisik</h2><p class="card-subtitle" style="margin-bottom:16px">Gunakan hasil pengukuran terakhir saat pemantauan.</p><div class="form-grid-5">' +
       '<div class="field-group"><label class="field-label">Tinggi badan (cm)</label><input class="input" value="' + escapeHtml(f.heightCm) + '" oninput="app.updProf(\'heightCm\', this.value)" /></div>' +
       '<div class="field-group"><label class="field-label">Berat badan (kg)</label><input class="input" value="' + escapeHtml(f.weightKg) + '" oninput="app.updProf(\'weightKg\', this.value)" /></div>' +
@@ -871,7 +894,7 @@
 
   function renderRightPanel(p) {
     var st = getProspectStats(p);
-    return '<div class="card"><div style="display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--border-light)"><div class="player-avatar">' + escapeHtml(getInitials(p.name)) + '</div><div><div style="font-size:16px;font-weight:700">' + escapeHtml(p.name) + '</div><div class="muted-helper">' + escapeHtml(p.lastTeam) + " &bull; " + p.position + "</div></div></div>" +
+    return '<div class="card"><div style="display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--border-light)">' + renderAvatarHtml(p, "") + '<div><div style="font-size:16px;font-weight:700">' + escapeHtml(p.name) + '</div><div class="muted-helper">' + escapeHtml(p.lastTeam) + " &bull; " + p.position + "</div></div></div>" +
       '<div style="padding:16px 0;border-bottom:1px solid var(--border-light)"><div style="font-size:14px;font-weight:700;margin-bottom:10px">Ringkasan Statistik</div><div class="form-grid-2"><div><div class="kv-label">PPG</div><div style="font-size:17px;font-weight:700;color:var(--navy-500)">' + (st ? fmtC(st.ppg) : "—") + '</div></div><div><div class="kv-label">RPG</div><div style="font-size:17px;font-weight:700;color:var(--navy-500)">' + (st ? fmtC(st.rpg) : "—") + '</div></div><div><div class="kv-label">APG</div><div style="font-size:17px;font-weight:700;color:var(--navy-500)">' + (st ? fmtC(st.apg) : "—") + '</div></div><div><div class="kv-label">FG%</div><div style="font-size:17px;font-weight:700;color:var(--navy-500)">' + (st ? fmtC(st.fgPct) + "%" : "—") + "</div></div></div></div>" +
       '<div style="padding-top:16px"><button type="button" class="btn btn-outline" style="width:100%" onclick="app.navigate(\'sc01-ringkasan\', \'' + p.id + '\')">Buka Laporan Scout</button></div></div>';
   }
@@ -957,6 +980,31 @@
       render();
     },
     updProf: function (k, v) { if (state.profileForm) { state.profileForm[k] = v; state.isProfileDirty = true; } },
+    setProfGender: function (g) { if (state.profileForm) { state.profileForm.gender = g; state.isProfileDirty = true; render(); } },
+    pickProfPhoto: function (file) {
+      if (!file || !state.profileForm) return;
+      var ext = (file.name.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
+      if (["jpg", "jpeg", "png", "webp"].indexOf(ext.toLowerCase()) === -1) {
+        state.banner = { tone: "is-red", title: "Format foto tidak didukung", desc: "Pilih foto JPG, PNG, atau WEBP." };
+        render(); return;
+      }
+      if (file.size <= 1500000 && typeof FileReader !== "undefined") {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          state.profileForm.photoUrl = ev.target.result;
+          state.isProfileDirty = true;
+          state.banner = null;
+          render();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        state.profileForm.photoUrl = URL.createObjectURL(file);
+        state.isProfileDirty = true;
+        state.banner = null;
+        render();
+      }
+    },
+    clearProfPhoto: function () { if (state.profileForm) { state.profileForm.photoUrl = ""; state.isProfileDirty = true; render(); } },
     cancelProf: function () { if (!state.isProfileDirty) return navigate("sc01-ringkasan", state.selectedId, { force: true }); openProfileCancelModal(); },
     discardProf: function () { var db = getRawDB(); var p = db.prospects.find(function (x) { return x.id === state.selectedId; }); if (p) { p.profileDraft = null; saveRawDB(db, "Buang draf profil"); } state.isProfileDirty = false; closeModal(); if (window._profNext) { var fn = window._profNext; window._profNext = null; fn(); } else navigate("sc01-ringkasan", state.selectedId, { force: true }); },
     draftProf: function () { var db = getRawDB(); var p = db.prospects.find(function (x) { return x.id === state.selectedId; }); if (p) { p.profileDraft = JSON.parse(JSON.stringify(state.profileForm)); if (p.status === "todo") p.status = "in_progress"; saveRawDB(db, "Simpan draf profil " + p.name); } state.isProfileDirty = false; closeModal(); state.banner = { tone: "is-blue", title: "Draf profil tersimpan", desc: "Perubahan profil disimpan sebagai draf." }; if (window._profNext) { var fn = window._profNext; window._profNext = null; fn(); } else navigate("sc01-ringkasan", state.selectedId, { force: true, keepBanner: true }); },
@@ -966,6 +1014,8 @@
       var p = db.prospects.find(function (x) { return x.id === state.selectedId; });
       if (!p || !f.name.trim() || !f.lastTeam.trim()) return;
       p.name = f.name.trim(); p.lastTeam = f.lastTeam.trim(); p.position = f.position; p.positionLabel = SpiritzStore.POSITION_LABELS[f.position] || f.position;
+      p.gender = f.gender || "Laki-laki";
+      p.photoUrl = f.photoUrl || "";
       p.heightCm = parseNum(f.heightCm); p.weightKg = parseNum(f.weightKg); p.wingspanCm = parseNum(f.wingspanCm); p.sprintSec = parseNum(f.sprintSec); p.verticalCm = parseNum(f.verticalCm);
       p.profileDraft = null; if (p.status === "todo") p.status = "in_progress";
       p.scoutUpdatedAt = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
