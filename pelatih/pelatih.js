@@ -90,7 +90,7 @@
   function navGroupFor(view) {
     if (view === 'pemain-tim' || view === 'perkembangan') return 'pemain-tim';
     if (view === 'komparasi-tim' || view === 'komparasi-matriks') return 'komparasi-tim';
-    if (view === 'pvc-select' || view === 'pvc-result') return 'pemain-vs-calon';
+    if (view === 'pemain-vs-calon' || view === 'pvc-select' || view === 'pvc-result') return 'pemain-vs-calon';
     if (view === 'laporan-scout' || view === 'laporan-detail') return 'laporan-scout';
     if (view === 'pemantauan-calon' || view === 'tugaskan-scout') return 'pemantauan-calon';
     return 'pemain-tim';
@@ -1578,6 +1578,7 @@
       case 'perkembangan': renderPerkembangan(); break;
       case 'komparasi-tim': renderKomparasiTim(); break;
       case 'komparasi-matriks': renderKomparasiMatriks(); break;
+      case 'pemain-vs-calon':
       case 'pvc-select': renderPvCSelect(); break;
       case 'pvc-result': renderPvCResult(); break;
       case 'laporan-scout': renderLaporanScout(); break;
