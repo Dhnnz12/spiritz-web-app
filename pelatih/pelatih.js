@@ -37,8 +37,8 @@
     pvcPlayerPos: 'ALL',
     pvcProspectSearch: '',
     pvcProspectGrade: 'ALL',
-    pvcPlayerId: 'PL-07',
-    pvcProspectId: 'PR-03',
+    pvcPlayerId: null,
+    pvcProspectId: null,
     // 5. Daftar Laporan Scout
     lsSearch: '',
     lsPos: 'ALL',
