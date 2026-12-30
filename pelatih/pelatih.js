@@ -31,7 +31,7 @@
     ktPos: 'ALL',
     ktPerPage: 5,
     ktPage: 1,
-    ktSelected: ['PL-04', 'PL-07', 'PL-10'],
+    ktSelected: [],
     // 4. Pemain vs Calon
     pvcPlayerSearch: '',
     pvcPlayerPos: 'ALL',
@@ -1591,14 +1591,25 @@
     btn.addEventListener('click', () => setView(btn.dataset.nav));
   });
 
-  // Mobile menu
-  document.getElementById('btn-mobile-menu').addEventListener('click', () => {
-    sidebarEl.classList.toggle('open');
-    sidebarBackdrop.classList.toggle('open');
-  });
-  sidebarBackdrop.addEventListener('click', () => {
+  // Mobile / iPad drawer menu
+  const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+  function closeSidebarDrawer() {
     sidebarEl.classList.remove('open');
     sidebarBackdrop.classList.remove('open');
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (mobileMenuBtn) {
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    mobileMenuBtn.addEventListener('click', () => {
+      const willOpen = !sidebarEl.classList.contains('open');
+      sidebarEl.classList.toggle('open', willOpen);
+      sidebarBackdrop.classList.toggle('open', willOpen);
+      mobileMenuBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+  }
+  sidebarBackdrop.addEventListener('click', closeSidebarDrawer);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && sidebarEl.classList.contains('open')) closeSidebarDrawer();
   });
 
   // Close modal on backdrop click

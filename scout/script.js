@@ -236,6 +236,15 @@
     }).join("") + "</div>";
   }
 
+  function closeScoutSidebar() {
+    var sb = document.querySelector(".sidebar");
+    var bd = document.getElementById("scout-sidebar-backdrop");
+    var btn = document.getElementById("btn-scout-mobile-menu");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
   function syncSidebar(view) {
     var group = view.indexOf("sc01") === 0 ? "sc01" : view.indexOf("sc03") === 0 ? "sc03" : view.indexOf("sc04") === 0 ? "sc04" : "sc02";
     document.querySelectorAll("#sidebar-nav .nav-item").forEach(function (btn) {
@@ -245,6 +254,7 @@
 
   function navigate(view, id, opts) {
     opts = opts || {};
+    closeScoutSidebar();
     if (state.view === "sc01-profil" && state.isProfileDirty && !opts.force) {
       openProfileCancelModal(function () { navigate(view, id, { force: true }); });
       return;
@@ -1304,6 +1314,22 @@
   };
 
   document.addEventListener("DOMContentLoaded", function () {
+    var scoutMenuBtn = document.getElementById("btn-scout-mobile-menu");
+    var scoutBackdrop = document.getElementById("scout-sidebar-backdrop");
+    var scoutSidebar = document.querySelector(".sidebar");
+    if (scoutMenuBtn) {
+      scoutMenuBtn.addEventListener("click", function () {
+        var willOpen = scoutSidebar && !scoutSidebar.classList.contains("open");
+        if (scoutSidebar) scoutSidebar.classList.toggle("open", willOpen);
+        if (scoutBackdrop) scoutBackdrop.classList.toggle("open", willOpen);
+        scoutMenuBtn.setAttribute("aria-expanded", String(Boolean(willOpen)));
+      });
+    }
+    if (scoutBackdrop) scoutBackdrop.addEventListener("click", closeScoutSidebar);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && scoutSidebar && scoutSidebar.classList.contains("open")) closeScoutSidebar();
+    });
+
     // Sinkronisasi otomatis lintas tab (Pelatih / Staf Data -> Scout)
     SpiritzStore.subscribe(function () {
       if (!state.isProfileDirty && !isRekDirty() && state.view !== "sc01-live-st01") {

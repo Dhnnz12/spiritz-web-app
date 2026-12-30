@@ -804,8 +804,30 @@
   };
 
   document.addEventListener("DOMContentLoaded", function () {
+    var stSidebar = document.getElementById("st-sidebar");
+    var stBackdrop = document.getElementById("st-sidebar-backdrop");
+    var stMenuBtn = document.getElementById("st-mobile-menu");
+    function closeStSidebar() {
+      if (stSidebar) stSidebar.classList.remove("open");
+      if (stBackdrop) stBackdrop.classList.remove("open");
+      if (stMenuBtn) stMenuBtn.setAttribute("aria-expanded", "false");
+    }
+    if (stMenuBtn) {
+      stMenuBtn.addEventListener("click", function () {
+        var willOpen = stSidebar && !stSidebar.classList.contains("open");
+        if (stSidebar) stSidebar.classList.toggle("open", willOpen);
+        if (stBackdrop) stBackdrop.classList.toggle("open", willOpen);
+        stMenuBtn.setAttribute("aria-expanded", String(Boolean(willOpen)));
+      });
+    }
+    if (stBackdrop) stBackdrop.addEventListener("click", closeStSidebar);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && stSidebar && stSidebar.classList.contains("open")) closeStSidebar();
+    });
+
     document.querySelectorAll("#st-nav .st-nav-item").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        closeStSidebar();
         var target = btn.getAttribute("data-st-nav");
         if (target === "live") {
           var liveM = loadMatches().find(function (m) { return m.status === "live"; }) || loadMatches()[0];

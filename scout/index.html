@@ -25,15 +25,19 @@
   <div class="app-shell">
     <!-- Top Header Navy Shell (#0B192C) + Crest Tim Basket Spiritz (sesuai Figma) -->
     <header class="topbar">
-      <div class="topbar-brand" onclick="app.navigate('sc02-list')" title="Kembali ke Calon Pemain Saya">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button type="button" class="mobile-menu-btn" id="btn-scout-mobile-menu" aria-label="Buka menu navigasi" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="topbar-brand" onclick="app.navigate('sc02-list')" title="Kembali ke Calon Pemain Saya">
         <div class="topbar-crest" aria-hidden="true">
           <svg width="46" height="48" viewBox="0 0 46 48" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M2.875 6.52164L23 2.20914L43.125 6.52164V22.3341C43.125 31.9175 36.4167 39.5841 23 45.3341C9.58333 39.5841 2.875 31.9175 2.875 22.3341V6.52164Z" fill="#0B192C" stroke-width="4.3202" stroke="white" />
             <path d="M23 35.2716C30.9391 35.2716 37.375 28.8357 37.375 20.8966C37.375 12.9575 30.9391 6.52164 23 6.52164C15.0609 6.52164 8.625 12.9575 8.625 20.8966C8.625 28.8357 15.0609 35.2716 23 35.2716Z" fill="#F97316" />
             <path d="M8.625 20.8966H37.375M23 6.52164V35.2716M12.9375 9.39664C20.6042 17.0633 20.6042 24.73 12.9375 32.3966M33.0625 9.39664C25.3958 17.0633 25.3958 24.73 33.0625 32.3966" stroke-width="4.3202" stroke="#0B192C" />
           </svg>
+          </div>
         </div>
-        <span class="topbar-title">TIM BASKET SPIRITZ</span>
       </div>
     </header>
 
@@ -100,6 +104,7 @@
       </aside>
 
       <!-- Konten Dinamis per Layar -->
+      <div class="sidebar-backdrop" id="scout-sidebar-backdrop"></div>
       <main class="main-content" id="main-content" tabindex="-1"></main>
     </div>
   </div>
