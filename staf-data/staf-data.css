@@ -525,7 +525,10 @@ html, body { margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-syst
 .st-sidebar-backdrop {
   display: none;
   position: fixed;
-  inset: 0;
+  top: var(--sp-topbar-h);
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgba(11, 25, 44, 0.45);
   z-index: 60;
 }

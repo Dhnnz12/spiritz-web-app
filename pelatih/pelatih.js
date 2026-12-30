@@ -100,6 +100,8 @@
     Object.assign(state, patch, { view: viewName });
     sidebarEl.classList.remove('open');
     sidebarBackdrop.classList.remove('open');
+    const mb = document.getElementById('btn-mobile-menu');
+    if (mb) mb.setAttribute('aria-expanded', 'false');
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1596,6 +1598,8 @@
   function closeSidebarDrawer() {
     sidebarEl.classList.remove('open');
     sidebarBackdrop.classList.remove('open');
+    const mb = document.getElementById('btn-mobile-menu');
+    if (mb) mb.setAttribute('aria-expanded', 'false');
     if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
   }
   if (mobileMenuBtn) {
