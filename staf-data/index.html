@@ -3,133 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staf Data — Tim Basket Spiritz</title>
+  <title>Tim Basket Spiritz — Modul Staff Data (ST01)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/shared/spiritz-theme.css" />
-  <style>
-    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 56px; }
-    .notice {
-      background: var(--sp-orange-tint);
-      border: 1px solid #FED7AA;
-      border-radius: 12px;
-      padding: 14px 18px;
-      font-size: 13px;
-      color: #9A3412;
-      margin-bottom: 20px;
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; align-items: start; }
-    .card { background: #fff; border: 1px solid var(--sp-border); border-radius: 12px; overflow: hidden; box-shadow: var(--sp-shadow-sm); }
-    .head { background: var(--sp-navy); color: #fff; padding: 12px 16px; font-size: 12.5px; font-weight: 800; }
-    .body { padding: 16px; display: grid; gap: 12px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--sp-text-secondary); margin-bottom: 4px; }
-    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--sp-border-strong); font-size: 13px; }
-    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .player-row {
-      display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
-      border-bottom: 1px solid #F1F5F9; font-size: 13px;
-    }
-    .player-row:last-child { border-bottom: none; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-  </style>
+  <link rel="stylesheet" href="/staf-data/staf-data.css" />
 </head>
 <body>
   <header class="sp-topbar">
     <a href="/" class="sp-brand">
-      <span>TIM BASKET SPIRITZ — STAF DATA</span>
+      <div class="sp-brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 36 38" width="32" height="34" fill="none">
+          <path d="M18 2L32 7.5V19C32 27.6 25.8 33.4 18 36C10.2 33.4 4 27.6 4 19V7.5L18 2Z" fill="#FFFFFF" stroke="#0B1528" stroke-width="2"/>
+          <circle cx="18" cy="18.5" r="9.5" fill="#0B1528" stroke="#F97316" stroke-width="2"/>
+          <path d="M18 9V28M8.5 18.5H27.5M11.2 11.8C13.6 14 14.6 16.2 14.6 18.5C14.6 20.8 13.6 23 11.2 25.2M24.8 11.8C22.4 14 21.4 16.2 21.4 18.5C21.4 20.8 22.4 23 24.8 25.2" stroke="#F97316" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span>TIM BASKET SPIRITZ</span>
     </a>
     <div class="sp-topbar-actions">
-      <a href="/pelatih" class="sp-topbar-link">Buka Pelatih ↗</a>
-      <a href="/" class="sp-topbar-link">← Portal Peran</a>
+      <a href="/" class="sp-topbar-link">← Ganti Peran</a>
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="grid">
-      <section class="card">
-        <div class="head">ST01 — INPUT LAGA BARU PEMAIN TIM</div>
-        <form class="body" id="stats-form">
-          <div>
-            <label>Pilih Pemain Tim</label>
-            <select id="s-player"></select>
-          </div>
-          <div class="row3" style="grid-template-columns: 1.4fr 1fr;">
-            <div><label>Lawan</label><input id="s-opp" value="Satria Muda DIY" required /></div>
-            <div><label>Tanggal</label><input type="date" id="s-date" value="2025-05-02" required /></div>
-          </div>
-          <div class="row3">
-            <div><label>PTS</label><input type="number" id="s-pts" value="24" min="0" required /></div>
-            <div><label>REB</label><input type="number" id="s-reb" value="6" min="0" required /></div>
-            <div><label>AST</label><input type="number" id="s-ast" value="7" min="0" required /></div>
-          </div>
-          <div class="row3">
-            <div><label>STL</label><input type="number" id="s-stl" value="2" min="0" /></div>
-            <div><label>BLK</label><input type="number" id="s-blk" value="1" min="0" /></div>
-            <div><label>TO</label><input type="number" id="s-to" value="1" min="0" /></div>
-          </div>
-          <div class="row3" style="grid-template-columns: 1fr 1fr 1fr;">
-            <div><label>FGM / FGA</label><input id="s-fg" value="9/16" /></div>
-            <div><label>3PM / 3PA</label><input id="s-tp" value="3/6" /></div>
-            <div><label>FTM / FTA</label><input id="s-ft" value="3/4" /></div>
-          </div>
-          <button type="submit" class="sp-btn sp-btn-orange">Simpan Statistik Laga</button>
-        </form>
-      </section>
+  <div class="st-shell">
+    <aside class="st-sidebar" id="st-sidebar">
+      <div>
+        <div class="st-sidebar-label">MENU UTAMA STAFF DATA</div>
+        <nav class="st-sidebar-nav" id="st-nav" aria-label="Menu Utama Staff Data">
+          <button type="button" class="st-nav-item is-active" data-st-nav="list">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Daftar &amp; Manajemen Laga</span>
+          </button>
+          <button type="button" class="st-nav-item" data-st-nav="live">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+            <span>Pencatatan Live</span>
+          </button>
+          <button type="button" class="st-nav-item" data-st-nav="archive">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Arsip Box Score</span>
+          </button>
+        </nav>
+      </div>
 
-      <section class="card">
-        <div class="head">RINGKASAN RATA-RATA TERBARU (SINKRON LIVE)</div>
-        <div id="players-summary"></div>
-      </section>
-    </div>
-  </main>
+      <div class="st-sidebar-footer">
+        <div class="st-profile-card">
+          <div class="st-profile-name">Hafiz Kurniawan</div>
+          <div class="st-profile-role">Staff Data</div>
+        </div>
+        <div class="st-sidebar-utils">
+          <a href="/">← Ganti Peran</a>
+          <button type="button" onclick="stApp.resetDemo()">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="st-main" id="st-main" aria-live="polite"></main>
+  </div>
+
+  <div id="st-modal-root" class="st-modal-backdrop" hidden>
+    <div id="st-modal-dialog" class="st-modal-dialog" role="dialog" aria-modal="true"></div>
+  </div>
 
   <script src="/shared/spiritz-store.js"></script>
-  <script>
-    function parsePair(str) {
-      const [m, a] = String(str || '0/0').split('/').map(Number);
-      return [m || 0, Math.max(m || 0, a || 0)];
-    }
-
-    function renderPlayers() {
-      const players = SpiritzStore.getPlayers();
-      const sel = document.getElementById('s-player');
-      const current = sel.value || 'PL-04';
-      sel.innerHTML = players.map(p => `<option value="${p.id}" ${p.id === current ? 'selected' : ''}>#${p.number} ${p.name} (${p.position})</option>`).join('');
-
-      document.getElementById('players-summary').innerHTML = players.slice(0, 8).map(p => `
-        <div class="player-row">
-          <div>
-            <strong>#${p.number} ${p.name}</strong>
-            <div style="font-size:11.5px; color:var(--sp-text-muted);">${p.positionLabel} • ${p.gamesPlayed} Laga</div>
-          </div>
-          <div style="text-align:right; font-size:12px;">
-            <strong>${p.ppg.toFixed(1)} PPG</strong> • ${p.rpg.toFixed(1)} RPG • ${p.apg.toFixed(1)} APG
-            <div style="color:var(--sp-blue); font-weight:700;">FG% ${p.fgPct.toFixed(1)}%</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('stats-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const [fgm, fga] = parsePair(document.getElementById('s-fg').value);
-      const [tpm, tpa] = parsePair(document.getElementById('s-tp').value);
-      const [ftm, fta] = parsePair(document.getElementById('s-ft').value);
-      const updated = SpiritzStore.addPlayerGameLog(document.getElementById('s-player').value, {
-        opponent: document.getElementById('s-opp').value,
-        date: document.getElementById('s-date').value,
-        pts: document.getElementById('s-pts').value,
-        reb: document.getElementById('s-reb').value,
-        ast: document.getElementById('s-ast').value,
-        stl: document.getElementById('s-stl').value,
-        blk: document.getElementById('s-blk').value,
-        to: document.getElementById('s-to').value,
-        fgm, fga, tpm, tpa, ftm, fta, mp: 32
-      });
-      SpiritzStore.showToast(`Laga baru tersimpan! ${updated.name} kini ${updated.ppg.toFixed(1)} PPG (${updated.gamesPlayed} laga).`);
-      renderPlayers();
-    });
-
-    SpiritzStore.subscribe(renderPlayers);
-    renderPlayers();
-  </script>
+  <script src="/staf-data/staf-data.js"></script>
 </body>
 </html>
