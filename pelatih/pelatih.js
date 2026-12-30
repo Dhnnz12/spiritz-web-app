@@ -10,12 +10,21 @@
 
   const state = {
     view: 'pemain-tim', // 'pemain-tim' | 'perkembangan' | 'komparasi-tim' | 'komparasi-matriks' | 'pvc-select' | 'pvc-result' | 'laporan-scout' | 'laporan-detail' | 'pemantauan-calon' | 'tugaskan-scout'
-    // 1. Pemain Tim
+    // 1. Pemain Tim & PL01/PL02 Detail
     ptSearch: '',
     ptPos: 'ALL',
     ptSort: 'ppg_desc',
     ptPage: 1,
     ptPerPage: 5,
+    detailPlayerId: 'PL-04',
+    rlSearch: '',
+    rlType: 'ALL',
+    rlPeriod: 'ALL',
+    rlPage: 1,
+    rlPerPage: 5,
+    boxGameNo: null,
+    boxOpponent: null,
+    boxDate: null,
     // 2. Perkembangan Statistik
     statsPlayerId: 'PL-04',
     statsMode: 'range', // 'range' | 'lastN' | 'month'
@@ -88,7 +97,7 @@
   }
 
   function navGroupFor(view) {
-    if (view === 'pemain-tim' || view === 'perkembangan') return 'pemain-tim';
+    if (view === 'pemain-tim' || view === 'profil-umum' || view === 'riwayat-laga' || view === 'box-score-player' || view === 'box-score-team' || view === 'perkembangan') return 'pemain-tim';
     if (view === 'komparasi-tim' || view === 'komparasi-matriks') return 'komparasi-tim';
     if (view === 'pemain-vs-calon' || view === 'pvc-select' || view === 'pvc-result') return 'pemain-vs-calon';
     if (view === 'laporan-scout' || view === 'laporan-detail') return 'laporan-scout';
@@ -251,9 +260,9 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Daftar Pemain Tim</h1>
-          <p class="page-subtitle">Daftar pemain tim yang terdaftar untuk dipantau statistik dan perkembangan performanya.</p>
+          <p class="page-subtitle">Pilih pemain untuk melihat profil, riwayat laga, atau tren performa.</p>
         </div>
-        <button class="sp-btn sp-btn-orange" id="btn-go-compare">Bandingkan Pemain Tim</button>
+        <button class="sp-btn sp-btn-orange" id="btn-go-compare">Bandingkan Pemain</button>
       </div>
 
       <div class="toolbar">
@@ -299,7 +308,11 @@
                   <td>${fmt1(p.apg)}</td>
                   <td>${fmt1(p.fgPct)}%</td>
                   <td>
-                    <button class="sp-btn sp-btn-soft" style="padding:7px 12px; font-size:12px;" data-open-stats="${p.id}">Perkembangan Stats</button>
+                    <div class="pl-action-group">
+                      <button class="sp-btn pl-btn-outline-blue" style="padding:6px 11px; font-size:12px;" data-open-profil="${p.id}">Profil &amp; Stats</button>
+                      <button class="sp-btn sp-btn-outline" style="padding:6px 11px; font-size:12px;" data-open-riwayat="${p.id}">Riwayat Laga</button>
+                      <button class="sp-btn sp-btn-outline" style="padding:6px 11px; font-size:12px;" data-open-stats="${p.id}">Tren</button>
+                    </div>
                   </td>
                 </tr>
               `).join('') : `<tr><td colspan="9" style="text-align:center; padding:36px; color:#64748B;">Tidak ada pemain yang cocok dengan pencarian.</td></tr>`}
@@ -321,11 +334,560 @@
     });
     document.getElementById('pt-pos').addEventListener('change', e => { state.ptPos = e.target.value; state.ptPage = 1; renderPemainTim(); });
     document.getElementById('pt-sort').addEventListener('change', e => { state.ptSort = e.target.value; state.ptPage = 1; renderPemainTim(); });
+    mainEl.querySelectorAll('[data-open-profil]').forEach(btn => {
+      btn.addEventListener('click', () => setView('profil-umum', { detailPlayerId: btn.dataset.openProfil }));
+    });
+    mainEl.querySelectorAll('[data-open-riwayat]').forEach(btn => {
+      btn.addEventListener('click', () => setView('riwayat-laga', { detailPlayerId: btn.dataset.openRiwayat, rlPage: 1, rlSearch: '', rlType: 'ALL', rlPeriod: 'ALL' }));
+    });
     mainEl.querySelectorAll('[data-open-stats]').forEach(btn => {
       btn.addEventListener('click', () => setView('perkembangan', { statsPlayerId: btn.dataset.openStats, statsMode: 'range', statsShowAllRows: false }));
     });
     mainEl.querySelectorAll('[data-page]').forEach(btn => {
       btn.addEventListener('click', () => { state.ptPage = Number(btn.dataset.page); renderPemainTim(); });
+    });
+  }
+
+  function openSwitchPlayerModal(targetView, activePlayerId) {
+    const players = Store.getPlayers();
+    openModal(`
+      <div class="modal-header">
+        <h3 class="modal-title">Ganti Pemain Tim</h3>
+        <button class="modal-close" data-close-modal>×</button>
+      </div>
+      <div class="modal-body" style="max-height:360px; overflow-y:auto; display:grid; gap:8px;">
+        ${players.map(p => `
+          <button class="radio-card ${p.id === activePlayerId ? 'selected' : ''}" data-pick-pl="${p.id}" style="width:100%; text-align:left;">
+            <div>
+              <div class="radio-card-title">#${esc(p.number)} ${esc(p.name)}</div>
+              <div class="radio-card-meta">${esc(p.positionLabel)} • ${p.gamesPlayed} Laga • PPG ${fmt1(p.ppg)}</div>
+            </div>
+            <span class="sp-pill sp-pill-blue">Pilih</span>
+          </button>
+        `).join('')}
+      </div>
+    `);
+    modalDialog.querySelectorAll('[data-pick-pl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal();
+        if (targetView === 'perkembangan') {
+          setView('perkembangan', { statsPlayerId: btn.dataset.pickPl, statsShowAllRows: false });
+        } else {
+          setView(targetView, { detailPlayerId: btn.dataset.pickPl, rlPage: 1 });
+        }
+      });
+    });
+  }
+
+  function parseMatchWinLoss(scoreStr) {
+    const parts = String(scoreStr || '').split(/[-–]/).map(s => Number(s.trim()));
+    if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+      return parts[0] >= parts[1];
+    }
+    return true;
+  }
+
+  function venueForLog(log, idx) {
+    if (log && log.venue) return log.venue;
+    const venues = ['GOR Among Rogo', 'GOR Klebengan', 'GOR UMY', 'GOR UNY'];
+    return venues[(Number(log?.gameNo || idx) + idx) % venues.length];
+  }
+
+  function renderDetailHeader(player, activeTab, breadcrumbTail) {
+    return `
+      <div class="breadcrumb">Pelatih <span class="sep">/</span> Pemain Tim <span class="sep">/</span> ${esc(player.name)} <span class="sep">/</span> ${esc(breadcrumbTail)}</div>
+      <div class="page-header">
+        <div class="page-title-row">
+          <button class="back-btn" id="btn-pl-back-list" title="Kembali ke Daftar Pemain">←</button>
+          <h1 class="page-title">Detail Pemain — ${esc(player.name)} (#${esc(player.number)})</h1>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="sp-btn sp-btn-outline" id="btn-pl-switch">Ganti Pemain</button>
+          <button class="sp-btn sp-btn-soft" id="btn-pl-trend">Grafik Tren →</button>
+          <button class="sp-btn sp-btn-orange" id="btn-pl-compare">Bandingkan Pemain</button>
+        </div>
+      </div>
+      <div class="pl-subtabs">
+        <button class="pl-subtab ${activeTab === 'profil' ? 'active' : ''}" data-pl-tab="profil-umum">Statistik Umum</button>
+        <button class="pl-subtab ${activeTab === 'riwayat' ? 'active' : ''}" data-pl-tab="riwayat-laga">Statistik per Pertandingan</button>
+      </div>
+    `;
+  }
+
+  function bindDetailHeader(player, currentView) {
+    document.getElementById('btn-pl-back-list').addEventListener('click', () => setView('pemain-tim'));
+    document.getElementById('btn-pl-switch').addEventListener('click', () => openSwitchPlayerModal(currentView, player.id));
+    document.getElementById('btn-pl-trend').addEventListener('click', () => setView('perkembangan', { statsPlayerId: player.id, statsMode: 'range', statsShowAllRows: false }));
+    document.getElementById('btn-pl-compare').addEventListener('click', () => setView('komparasi-tim', { ktSelected: [player.id] }));
+    mainEl.querySelectorAll('[data-pl-tab]').forEach(btn => {
+      btn.addEventListener('click', () => setView(btn.dataset.plTab, { detailPlayerId: player.id, rlPage: 1 }));
+    });
+  }
+
+  /* ------------------ VIEW 1B: PROFIL & STATISTIK UMUM (PL01/02) ------------------ */
+  function renderProfilUmum() {
+    const players = Store.getPlayers();
+    const player = players.find(p => p.id === state.detailPlayerId) || players[0];
+    const isStarter = ['PL-04', 'PL-07', 'PL-10', 'PL-14', 'PL-23'].includes(player.id);
+
+    mainEl.innerHTML = `
+      ${renderDetailHeader(player, 'profil', 'Statistik Umum')}
+
+      <div class="pl-hero-card">
+        <div class="pl-hero-left">
+          <div class="pl-avatar-lg">${esc(initials(player.name))}</div>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:18px; color:var(--sp-navy);">${esc(player.name)}</strong>
+              <span class="sp-pill sp-pill-blue">#${esc(player.number)}</span>
+              <span class="sp-pill ${isStarter ? 'sp-pill-green' : 'sp-pill-gray'}">${isStarter ? 'Starter Aktif' : 'Cadangan'}</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--sp-text-muted); margin-top:4px;">
+              ${esc(player.positionLabel)} • Laki-laki • Skuad Internal Tim Basket Spiritz • ${player.gamesPlayed} Laga Musim Ini
+            </div>
+          </div>
+        </div>
+        <button class="sp-btn sp-btn-soft" id="btn-hero-riwayat">Lihat Riwayat Laga →</button>
+      </div>
+
+      <div class="card card-padded" style="margin-bottom:16px;">
+        <div class="pl-section-head">
+          <div>
+            <h2 class="pl-section-title">Statistik Utama Rata-Rata Musim</h2>
+            <p class="pl-section-sub">Rata-rata per pertandingan (per-game average) dari ${player.gamesPlayed} laga resmi &amp; turnamen</p>
+          </div>
+          <span class="sp-pill sp-pill-blue">15 Metrik Resmi SRS</span>
+        </div>
+        <div class="pl-kpi-grid-6">
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">PPG</div><div class="pl-stat-tile-val">${fmt1(player.ppg)}</div><div class="pl-stat-tile-sub">Poin per laga</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">RPG</div><div class="pl-stat-tile-val">${fmt1(player.rpg)}</div><div class="pl-stat-tile-sub">Rebound per laga</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">APG</div><div class="pl-stat-tile-val">${fmt1(player.apg)}</div><div class="pl-stat-tile-sub">Assist per laga</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">FG%</div><div class="pl-stat-tile-val">${fmt1(player.fgPct)}%</div><div class="pl-stat-tile-sub">Akurasi tembakan</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">3P%</div><div class="pl-stat-tile-val">${fmt1(player.tpPct)}%</div><div class="pl-stat-tile-sub">Tembakan 3 poin</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">FT%</div><div class="pl-stat-tile-val">${fmt1(player.ftPct)}%</div><div class="pl-stat-tile-sub">Lemparan bebas</div></div>
+        </div>
+      </div>
+
+      <div class="pl-two-cards">
+        <div class="card card-padded">
+          <div class="pl-section-head">
+            <h2 class="pl-section-title">Atribut Fisik Pemain</h2>
+            <span class="cell-muted" style="font-size:11.5px;">Ukur terakhir: 15 Apr 2025</span>
+          </div>
+          <div class="pl-stat-tiles-6">
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Tinggi Badan</div><div class="pl-stat-tile-val md">${player.heightCm} cm</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Berat Badan</div><div class="pl-stat-tile-val md">${player.weightKg} kg</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Rentang Lengan</div><div class="pl-stat-tile-val md">${player.wingspanCm} cm</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Kecepatan Lari</div><div class="pl-stat-tile-val md">${fmt1(player.sprintSec)} dtk</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Loncatan Maksimal</div><div class="pl-stat-tile-val md">${player.verticalCm} cm</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Posisi Utama</div><div class="pl-stat-tile-val md">${esc(player.positionLabel.split(' (')[0])}</div></div>
+          </div>
+        </div>
+
+        <div class="card card-padded">
+          <div class="pl-section-head">
+            <h2 class="pl-section-title">Metrik Bertahan &amp; Tembakan</h2>
+            <span class="cell-muted" style="font-size:11.5px;">Rata-rata per laga</span>
+          </div>
+          <div class="pl-stat-tiles-6">
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">BPG (Block)</div><div class="pl-stat-tile-val md">${fmt1(player.bpg)}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">SPG (Steal)</div><div class="pl-stat-tile-val md">${fmt1(player.spg)}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">TPG (Turnover)</div><div class="pl-stat-tile-val md">${fmt1(player.tpg)}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">FG / FGA</div><div class="pl-stat-tile-val md">${fmt1(player.fgMade)} / ${fmt1(player.fgAtt)}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">3P / 3PA</div><div class="pl-stat-tile-val md">${fmt1(player.tpMade)} / ${fmt1(player.tpAtt)}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">FT / FTA</div><div class="pl-stat-tile-val md">${fmt1(player.ftMade)} / ${fmt1(player.ftAtt)}</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindDetailHeader(player, 'profil-umum');
+    document.getElementById('btn-hero-riwayat').addEventListener('click', () => setView('riwayat-laga', { detailPlayerId: player.id, rlPage: 1 }));
+  }
+
+  /* ------------------ VIEW 2A: STATISTIK PER PERTANDINGAN (PL02/01 + EMPTY A1) ------------------ */
+  function renderRiwayatLaga() {
+    const players = Store.getPlayers();
+    const player = players.find(p => p.id === state.detailPlayerId) || players[0];
+    const allLogs = [...(player.gameLogs || [])].sort((a, b) => b.gameNo - a.gameNo);
+
+    const q = state.rlSearch.trim().toLowerCase();
+    const filtered = allLogs.filter((g, idx) => {
+      const venue = venueForLog(g, idx).toLowerCase();
+      if (q && !g.opponent.toLowerCase().includes(q) && !venue.includes(q)) return false;
+      if (state.rlType !== 'ALL' && g.type !== state.rlType) return false;
+      if (state.rlPeriod !== 'ALL' && g.monthKey !== state.rlPeriod) return false;
+      return true;
+    });
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / state.rlPerPage));
+    if (state.rlPage > totalPages) state.rlPage = totalPages;
+    const pageItems = filtered.slice((state.rlPage - 1) * state.rlPerPage, state.rlPage * state.rlPerPage);
+
+    const wins = filtered.filter(g => parseMatchWinLoss(g.score)).length;
+    const losses = filtered.length - wins;
+    const avgPts = filtered.length ? filtered.reduce((s, g) => s + g.pts, 0) / filtered.length : 0;
+    const avgReb = filtered.length ? filtered.reduce((s, g) => s + g.reb, 0) / filtered.length : 0;
+    const avgAst = filtered.length ? filtered.reduce((s, g) => s + g.ast, 0) / filtered.length : 0;
+    const avgFg = filtered.length ? filtered.reduce((s, g) => s + g.fgPct, 0) / filtered.length : 0;
+
+    mainEl.innerHTML = `
+      ${renderDetailHeader(player, 'riwayat', 'Statistik per Pertandingan')}
+
+      <div class="toolbar" style="align-items:center;">
+        <input class="search-input" id="rl-search" placeholder="Cari tim lawan atau GOR pertandingan..." value="${esc(state.rlSearch)}" />
+        <select class="filter-select" id="rl-type" style="min-width:140px;">
+          <option value="ALL" ${state.rlType === 'ALL' ? 'selected' : ''}>Jenis: Semua</option>
+          <option value="Liga" ${state.rlType === 'Liga' ? 'selected' : ''}>Jenis: Liga</option>
+          <option value="Turnamen" ${state.rlType === 'Turnamen' ? 'selected' : ''}>Jenis: Turnamen</option>
+          <option value="Sparring" ${state.rlType === 'Sparring' ? 'selected' : ''}>Jenis: Sparring</option>
+        </select>
+        <select class="filter-select" id="rl-period" style="min-width:160px;">
+          <option value="ALL" ${state.rlPeriod === 'ALL' ? 'selected' : ''}>Periode: ${allLogs.length} Laga</option>
+          <option value="2025-04" ${state.rlPeriod === '2025-04' ? 'selected' : ''}>Periode: Apr 2025</option>
+          <option value="2025-03" ${state.rlPeriod === '2025-03' ? 'selected' : ''}>Periode: Mar 2025</option>
+          <option value="2025-02" ${state.rlPeriod === '2025-02' ? 'selected' : ''}>Periode: Feb 2025</option>
+          <option value="2025-12" ${state.rlPeriod === '2025-12' ? 'selected' : ''}>Periode: Des 2025 (Kosong)</option>
+        </select>
+        <div class="pl-seg-wrap">
+          <button type="button" class="pl-seg-btn active" id="btn-seg-player">Riwayat 1 Pemain</button>
+          <button type="button" class="pl-seg-btn" id="btn-seg-team" ${!allLogs.length ? 'disabled' : ''}>Rekap Tim per Laga</button>
+        </div>
+      </div>
+
+      ${filtered.length ? `
+        <div class="pl-summary-strip">
+          <strong style="color:var(--sp-blue);">Ringkasan ${filtered.length} Laga Terfilter — ${esc(player.name)} (#${esc(player.number)})</strong>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span class="sp-pill sp-pill-green">Menang-Kalah: ${wins}–${losses}</span>
+            <span style="color:var(--sp-navy); font-weight:700;">Rata-rata: ${fmt1(avgPts)} PTS &bull; ${fmt1(avgReb)} REB &bull; ${fmt1(avgAst)} AST &bull; FG ${fmt1(avgFg)}%</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-scroll">
+            <table class="sp-table">
+              <thead>
+                <tr>
+                  <th>Laga</th><th>Tanggal</th><th>Lawan &amp; GOR</th><th>Jenis</th><th>Skor</th>
+                  <th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>MP</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pageItems.map((g, idx) => {
+                  const win = parseMatchWinLoss(g.score);
+                  const venue = venueForLog(g, idx);
+                  return `
+                    <tr>
+                      <td class="num-jersey">#${String(g.gameNo).padStart(2, '0')}</td>
+                      <td style="white-space:nowrap;">${esc(Store.formatDateShort(g.date))}</td>
+                      <td>
+                        <span class="cell-strong">vs ${esc(g.opponent)}</span>
+                        <span class="cell-muted"> &bull; ${esc(venue)}</span>
+                      </td>
+                      <td><span class="sp-pill ${g.type === 'Turnamen' ? 'sp-pill-yellow' : (g.type === 'Sparring' ? 'sp-pill-gray' : 'sp-pill-blue')}">${esc(g.type)}</span></td>
+                      <td><span class="sp-pill ${win ? 'sp-pill-green' : 'sp-pill-red'}">${esc(g.score)} ${win ? 'M' : 'K'}</span></td>
+                      <td class="cell-strong">${g.pts}</td>
+                      <td>${g.reb}</td>
+                      <td>${g.ast}</td>
+                      <td>${fmt1(g.fgPct)}%</td>
+                      <td>${g.mp}m</td>
+                      <td>
+                        <div class="pl-action-group">
+                          <button class="sp-btn pl-btn-outline-blue" style="padding:5px 10px; font-size:11.5px;" data-box-player="${g.gameNo}">Box Score</button>
+                          <button class="sp-btn sp-btn-outline" style="padding:5px 10px; font-size:11.5px;" data-box-team="${g.gameNo}">Tim</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        ${renderPagination(state.rlPage, total, state.rlPerPage, 'pertandingan', { textButtons: true, showPageInfo: true })}
+      ` : `
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+            </div>
+            <span class="sp-pill sp-pill-yellow">0 Pertandingan Ditemukan</span>
+            <h3 class="empty-title">Belum Ada Data Pertandingan untuk Filter Ini</h3>
+            <p class="empty-desc">Tidak ditemukan catatan laga untuk ${esc(player.name)} (#${esc(player.number)}) dengan filter atau kata kunci yang dipilih.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+              <button class="sp-btn sp-btn-navy" id="btn-rl-reset">Reset Semua Filter</button>
+              <button class="sp-btn sp-btn-outline" id="btn-rl-back-roster">Kembali ke Daftar Pemain</button>
+            </div>
+          </div>
+        </div>
+      `}
+    `;
+
+    bindDetailHeader(player, 'riwayat-laga');
+    document.getElementById('rl-search').addEventListener('input', e => {
+      state.rlSearch = e.target.value; state.rlPage = 1; renderRiwayatLaga();
+      const el = document.getElementById('rl-search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+    });
+    document.getElementById('rl-type').addEventListener('change', e => { state.rlType = e.target.value; state.rlPage = 1; renderRiwayatLaga(); });
+    document.getElementById('rl-period').addEventListener('change', e => { state.rlPeriod = e.target.value; state.rlPage = 1; renderRiwayatLaga(); });
+
+    document.getElementById('btn-seg-team').addEventListener('click', () => {
+      const targetLog = filtered[0] || allLogs[0];
+      if (!targetLog) return;
+      setView('box-score-team', { detailPlayerId: player.id, boxGameNo: targetLog.gameNo, boxOpponent: targetLog.opponent, boxDate: targetLog.date });
+    });
+
+    mainEl.querySelectorAll('[data-box-player]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = allLogs.find(x => String(x.gameNo) === btn.dataset.boxPlayer);
+        if (!g) return;
+        setView('box-score-player', { detailPlayerId: player.id, boxGameNo: g.gameNo, boxOpponent: g.opponent, boxDate: g.date });
+      });
+    });
+    mainEl.querySelectorAll('[data-box-team]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = allLogs.find(x => String(x.gameNo) === btn.dataset.boxTeam);
+        if (!g) return;
+        setView('box-score-team', { detailPlayerId: player.id, boxGameNo: g.gameNo, boxOpponent: g.opponent, boxDate: g.date });
+      });
+    });
+    mainEl.querySelectorAll('[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => { state.rlPage = Number(btn.dataset.page); renderRiwayatLaga(); });
+    });
+    document.getElementById('btn-rl-reset')?.addEventListener('click', () => {
+      state.rlSearch = ''; state.rlType = 'ALL'; state.rlPeriod = 'ALL'; state.rlPage = 1; renderRiwayatLaga();
+    });
+    document.getElementById('btn-rl-back-roster')?.addEventListener('click', () => setView('pemain-tim'));
+  }
+
+  function splitQuarterBreakdown(g) {
+    const splitVal = (total, weights) => {
+      const arr = weights.map(w => Math.floor(total * w));
+      let rem = total - arr.reduce((a, b) => a + b, 0);
+      for (let i = 0; rem > 0; i = (i + 1) % 4, rem--) arr[i] += 1;
+      return arr;
+    };
+    const wPts = [0.27, 0.23, 0.18, 0.32];
+    const wOther = [0.25, 0.25, 0.25, 0.25];
+    const pts = splitVal(g.pts, wPts);
+    const reb = splitVal(g.reb, wOther);
+    const ast = splitVal(g.ast, wOther);
+    const fgm = splitVal(g.fgm, wPts);
+    const fga = splitVal(g.fga, wPts).map((v, i) => Math.max(v, fgm[i]));
+    const mp = splitVal(g.mp, [0.26, 0.23, 0.25, 0.26]);
+    return ['Q1', 'Q2', 'Q3', 'Q4'].map((q, i) => ({
+      q, pts: pts[i], reb: reb[i], ast: ast[i], fg: `${fgm[i]} / ${fga[i]}`, mp: `${mp[i]}m`
+    }));
+  }
+
+  /* ------------------ VIEW 2B: DETAIL BOX SCORE LAGA (INDIVIDU — PL02/02) ------------------ */
+  function renderBoxScorePlayer() {
+    const players = Store.getPlayers();
+    const player = players.find(p => p.id === state.detailPlayerId) || players[0];
+    const logs = [...(player.gameLogs || [])].sort((a, b) => b.gameNo - a.gameNo);
+    const g = logs.find(x => x.gameNo === state.boxGameNo) || logs[0];
+    if (!g) return setView('riwayat-laga');
+
+    const win = parseMatchWinLoss(g.score);
+    const venue = venueForLog(g, 0);
+    const offReb = Math.max(0, Math.round(g.reb * 0.22));
+    const defReb = Math.max(0, g.reb - offReb);
+    const pf = Math.max(1, (g.gameNo % 4) + 1);
+    const quarters = splitQuarterBreakdown(g);
+
+    mainEl.innerHTML = `
+      <div class="breadcrumb">Pelatih <span class="sep">/</span> Pemain Tim <span class="sep">/</span> ${esc(player.name)} <span class="sep">/</span> Statistik per Pertandingan <span class="sep">/</span> vs ${esc(g.opponent)}</div>
+      <div class="page-header">
+        <div>
+          <div class="page-title-row">
+            <button class="back-btn" id="btn-bx-back" title="Kembali ke Statistik per Pertandingan">←</button>
+            <h1 class="page-title">Box Score Laga — vs ${esc(g.opponent)} (${esc(Store.formatDateShort(g.date))})</h1>
+          </div>
+          <p class="page-subtitle" style="margin-left:44px;">${esc(g.type)} &bull; ${esc(venue)} &bull; Skor Akhir: Spiritz ${esc(g.score)} ${esc(g.opponent)} (${win ? 'Menang' : 'Kalah'}) &bull; Minutes Played: ${g.mp} Menit</p>
+        </div>
+        <button class="sp-btn sp-btn-orange" id="btn-bx-trend">Lihat Grafik Tren →</button>
+      </div>
+
+      <div class="pl-subtabs">
+        <button class="pl-subtab active" id="tab-bx-ind">Box Score: ${esc(player.name)} (#${esc(player.number)})</button>
+        <button class="pl-subtab" id="tab-bx-team">Box Score Semua Pemain Tim</button>
+      </div>
+
+      <div class="card card-padded" style="margin-bottom:16px;">
+        <div class="pl-section-head">
+          <h2 class="pl-section-title">Ringkasan Box Score — ${esc(player.name)} (#${esc(player.number)})</h2>
+          <span class="sp-pill ${win ? 'sp-pill-green' : 'sp-pill-red'}">${win ? 'Menang' : 'Kalah'} ${esc(g.score)} &bull; ${esc(player.position)}</span>
+        </div>
+        <div class="pl-kpi-grid-6">
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">PTS</div><div class="pl-stat-tile-val">${g.pts}</div><div class="pl-stat-tile-sub">Total poin</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">REB</div><div class="pl-stat-tile-val">${g.reb}</div><div class="pl-stat-tile-sub">Total rebound</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">AST</div><div class="pl-stat-tile-val">${g.ast}</div><div class="pl-stat-tile-sub">Total assist</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">FG%</div><div class="pl-stat-tile-val">${fmt1(g.fgPct)}%</div><div class="pl-stat-tile-sub">${g.fgm} / ${g.fga} masuk</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">3P%</div><div class="pl-stat-tile-val">${fmt1(g.tpPct)}%</div><div class="pl-stat-tile-sub">${g.tpm} / ${g.tpa} masuk</div></div>
+          <div class="pl-stat-tile"><div class="pl-stat-tile-lbl">FT%</div><div class="pl-stat-tile-val">${fmt1(g.ftPct)}%</div><div class="pl-stat-tile-sub">${g.ftm} / ${g.fta} masuk</div></div>
+        </div>
+      </div>
+
+      <div class="pl-two-cards">
+        <div class="card card-padded">
+          <div class="pl-section-head">
+            <h2 class="pl-section-title">Rincian Metrik Bertahan &amp; Tembakan (15 Metrik SRS)</h2>
+          </div>
+          <div class="pl-stat-tiles-6">
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Block (BLK)</div><div class="pl-stat-tile-val md">${g.blk}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Steal (STL)</div><div class="pl-stat-tile-val md">${g.stl}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Turnover (TO)</div><div class="pl-stat-tile-val md">${g.to}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">FG / FGA</div><div class="pl-stat-tile-val md">${g.fgm} / ${g.fga}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">3P / 3PA</div><div class="pl-stat-tile-val md">${g.tpm} / ${g.tpa}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">FT / FTA</div><div class="pl-stat-tile-val md">${g.ftm} / ${g.fta}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Off. Rebound</div><div class="pl-stat-tile-val md">${offReb}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Def. Rebound</div><div class="pl-stat-tile-val md">${defReb}</div></div>
+            <div class="pl-stat-tile"><div class="pl-stat-tile-lbl muted">Personal Foul</div><div class="pl-stat-tile-val md">${pf}</div></div>
+          </div>
+        </div>
+
+        <div class="card card-padded">
+          <div class="pl-section-head">
+            <h2 class="pl-section-title">Kontribusi per Kuarter (Q1–Q4)</h2>
+          </div>
+          <div class="table-scroll">
+            <table class="sp-table compact">
+              <thead>
+                <tr><th>Kuarter</th><th>PTS</th><th>REB</th><th>AST</th><th>FG</th><th>MP</th></tr>
+              </thead>
+              <tbody>
+                ${quarters.map(qr => `
+                  <tr>
+                    <td class="cell-strong">${qr.q}</td>
+                    <td class="num-jersey">${qr.pts}</td>
+                    <td>${qr.reb}</td>
+                    <td>${qr.ast}</td>
+                    <td>${qr.fg}</td>
+                    <td>${qr.mp}</td>
+                  </tr>
+                `).join('')}
+                <tr style="background:#F8FAFC; font-weight:800;">
+                  <td>Total</td>
+                  <td class="num-jersey">${g.pts}</td>
+                  <td>${g.reb}</td>
+                  <td>${g.ast}</td>
+                  <td>${g.fgm} / ${g.fga}</td>
+                  <td>${g.mp}m</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-bx-back').addEventListener('click', () => setView('riwayat-laga'));
+    document.getElementById('btn-bx-trend').addEventListener('click', () => setView('perkembangan', { statsPlayerId: player.id, statsMode: 'range', statsShowAllRows: false }));
+    document.getElementById('tab-bx-team').addEventListener('click', () => setView('box-score-team', { detailPlayerId: player.id, boxGameNo: g.gameNo, boxOpponent: g.opponent, boxDate: g.date }));
+  }
+
+  /* ------------------ VIEW 2C: BOX SCORE SEMUA PEMAIN TIM (PL02/03) ------------------ */
+  function renderBoxScoreTeam() {
+    const players = Store.getPlayers();
+    const activePlayer = players.find(p => p.id === state.detailPlayerId) || players[0];
+    const activeLogs = [...(activePlayer.gameLogs || [])].sort((a, b) => b.gameNo - a.gameNo);
+    const refLog = activeLogs.find(x => x.gameNo === state.boxGameNo) || activeLogs[0];
+    if (!refLog) return setView('riwayat-laga');
+
+    const oppName = state.boxOpponent || refLog.opponent;
+    const matchDate = state.boxDate || refLog.date;
+    const venue = venueForLog(refLog, 0);
+    const win = parseMatchWinLoss(refLog.score);
+
+    const starterIds = ['PL-04', 'PL-07', 'PL-10', 'PL-14', 'PL-23'];
+    const rows = players.slice(0, 7).map(pl => {
+      const lgs = pl.gameLogs || [];
+      const match = lgs.find(x => x.date === matchDate && x.opponent === oppName)
+        || lgs.find(x => x.date === matchDate)
+        || lgs[lgs.length - 1]
+        || { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, fgPct: 0, mp: 0, gameNo: 1 };
+      return { pl, isStarter: starterIds.includes(pl.id), log: match };
+    });
+
+    const sum = rows.reduce((acc, r) => {
+      const l = r.log;
+      acc.mp += l.mp; acc.pts += l.pts; acc.reb += l.reb; acc.ast += l.ast;
+      acc.stl += l.stl; acc.blk += l.blk; acc.to += l.to;
+      acc.fgm += l.fgm; acc.fga += l.fga; acc.tpm += l.tpm; acc.tpa += l.tpa; acc.ftm += l.ftm; acc.fta += l.fta;
+      return acc;
+    }, { mp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0 });
+    const teamFgPct = sum.fga > 0 ? (sum.fgm / sum.fga) * 100 : 0;
+
+    mainEl.innerHTML = `
+      <div class="breadcrumb">Pelatih <span class="sep">/</span> Pemain Tim <span class="sep">/</span> ${esc(activePlayer.name)} <span class="sep">/</span> Statistik per Pertandingan <span class="sep">/</span> vs ${esc(oppName)} <span class="sep">/</span> Semua Pemain Tim</div>
+      <div class="page-header">
+        <div>
+          <div class="page-title-row">
+            <button class="back-btn" id="btn-bt-back" title="Kembali ke Statistik per Pertandingan">←</button>
+            <h1 class="page-title">Box Score Laga — vs ${esc(oppName)} (${esc(Store.formatDateShort(matchDate))})</h1>
+          </div>
+          <p class="page-subtitle" style="margin-left:44px;">${esc(refLog.type)} &bull; ${esc(venue)} &bull; Skor Akhir: Spiritz ${esc(refLog.score)} ${esc(oppName)} (${win ? 'Menang' : 'Kalah'}) &bull; ${players.length} Pemain Terdaftar</p>
+        </div>
+        <button class="sp-btn sp-btn-orange" id="btn-bt-trend">Lihat Grafik Tren →</button>
+      </div>
+
+      <div class="pl-subtabs">
+        <button class="pl-subtab" id="tab-bt-ind">Box Score: ${esc(activePlayer.name)} (#${esc(activePlayer.number)})</button>
+        <button class="pl-subtab active" id="tab-bt-team">Box Score Semua Pemain Tim</button>
+      </div>
+
+      <div class="card">
+        <div class="table-scroll">
+          <table class="sp-table compact">
+            <thead>
+              <tr>
+                <th>No.</th><th>Pemain</th><th>Pos</th><th>MP</th><th>PTS</th><th>REB</th><th>AST</th>
+                <th>STL</th><th>BLK</th><th>TO</th><th>FG</th><th>3P</th><th>FT</th><th>FG%</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td class="num-jersey">#${esc(r.pl.number)}</td>
+                  <td class="cell-strong">${esc(r.pl.name)}${r.isStarter ? ' *' : ''}</td>
+                  <td>${esc(r.pl.position)}</td>
+                  <td>${r.log.mp}m</td>
+                  <td class="cell-strong">${r.log.pts}</td>
+                  <td>${r.log.reb}</td>
+                  <td>${r.log.ast}</td>
+                  <td>${r.log.stl}</td>
+                  <td>${r.log.blk}</td>
+                  <td>${r.log.to}</td>
+                  <td>${r.log.fgm}/${r.log.fga}</td>
+                  <td>${r.log.tpm}/${r.log.tpa}</td>
+                  <td>${r.log.ftm}/${r.log.fta}</td>
+                  <td>${fmt1(r.log.fgPct)}%</td>
+                  <td><button class="sp-btn sp-btn-outline" style="padding:5px 10px; font-size:11.5px;" data-open-pl-box="${r.pl.id}" data-pl-gameno="${r.log.gameNo}">Detail Pemain</button></td>
+                </tr>
+              `).join('')}
+              <tr style="background:#F8FAFC; font-weight:800; border-top:2px solid var(--sp-border-strong);">
+                <td>—</td><td>TOTAL TIM SPIRITZ</td><td>—</td><td>${sum.mp}m</td><td class="num-jersey">${sum.pts}</td>
+                <td>${sum.reb}</td><td>${sum.ast}</td><td>${sum.stl}</td><td>${sum.blk}</td><td>${sum.to}</td>
+                <td>${sum.fgm}/${sum.fga}</td><td>${sum.tpm}/${sum.tpa}</td><td>${sum.ftm}/${sum.fta}</td><td>${fmt1(teamFgPct)}%</td><td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:10px 16px; font-size:11.5px; color:var(--sp-text-muted); border-top:1px solid #F1F5F9;">
+          * Menandakan pemain Starting Five pada laga ini. Klik 'Detail Pemain' untuk membuka rincian kontribusi kuarter individu.
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-bt-back').addEventListener('click', () => setView('riwayat-laga'));
+    document.getElementById('btn-bt-trend').addEventListener('click', () => setView('perkembangan', { statsPlayerId: activePlayer.id, statsMode: 'range', statsShowAllRows: false }));
+    document.getElementById('tab-bt-ind').addEventListener('click', () => setView('box-score-player', { detailPlayerId: activePlayer.id, boxGameNo: refLog.gameNo }));
+    mainEl.querySelectorAll('[data-open-pl-box]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setView('box-score-player', { detailPlayerId: btn.dataset.openPlBox, boxGameNo: Number(btn.dataset.plGameno) });
+      });
     });
   }
 
@@ -1575,6 +2137,10 @@
 
     switch (state.view) {
       case 'pemain-tim': renderPemainTim(); break;
+      case 'profil-umum': renderProfilUmum(); break;
+      case 'riwayat-laga': renderRiwayatLaga(); break;
+      case 'box-score-player': renderBoxScorePlayer(); break;
+      case 'box-score-team': renderBoxScoreTeam(); break;
       case 'perkembangan': renderPerkembangan(); break;
       case 'komparasi-tim': renderKomparasiTim(); break;
       case 'komparasi-matriks': renderKomparasiMatriks(); break;
