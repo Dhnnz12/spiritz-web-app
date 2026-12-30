@@ -292,23 +292,23 @@ html, body { margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-syst
   overflow: hidden;
   background: #ffffff;
 }
-.st-table-scroll { overflow-x: auto; }
+.st-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .st-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .st-table thead th {
   background: var(--st-navy);
   color: #ffffff;
   text-align: left;
-  padding: 11px 12px;
-  font-size: 11.5px;
+  padding: 10px 9px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
 .st-table tbody td {
-  padding: 12px 12px;
+  padding: 10px 9px;
   border-bottom: 1px solid #f1f5f9;
   vertical-align: middle;
 }
@@ -550,10 +550,16 @@ html, body { margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-syst
     z-index: 70;
     overflow-y: auto;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.2s ease, visibility 0.2s ease;
     box-shadow: var(--sp-shadow-lg);
   }
-  .st-sidebar.open { transform: translateX(0); }
+  .st-sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
   .st-sidebar-backdrop.open { display: block; }
   .st-pad-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .st-pad-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

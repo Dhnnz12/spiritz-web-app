@@ -720,7 +720,7 @@
         m.starters = m.starters.map(function (id) { return id === outId ? inId : id; });
         m.bench = m.bench.map(function (id) { return id === inId ? outId : id; });
         var nextNo = m.events.length ? m.events[m.events.length - 1].no + 1 : 1;
-        m.events.push({ id: "EV-" + Date.now(), no: nextNo, quarter: m.quarter, clock: fmtClock(m.clockSec), playerId: inId, type: "sub", note: "Substitusi: #" + pIn.number + " " + pIn.name + " masuk ganti #" + pOut.number + " " + pOut.name });
+        m.events.push({ id: "EV-" + Date.now(), no: nextNo, quarter: m.quarter, clock: fmtClock(m.clockSec), playerId: inId, outId: outId, type: "sub", note: "Substitusi: #" + pIn.number + " " + pIn.name + " masuk ganti #" + pOut.number + " " + pOut.name });
       });
       state.targetPlayerId = inId;
       closeModal();
@@ -781,8 +781,14 @@
       var bx = computeBoxScore(m);
       var syncedCount = 0;
       if (!m.syncedToStore) {
+        var participatedIds = {};
+        (m.events || []).forEach(function (ev) {
+          if (ev.playerId) participatedIds[ev.playerId] = true;
+          if (ev.outId) participatedIds[ev.outId] = true;
+        });
         bx.rows.forEach(function (r) {
-          if (r.pts === 0 && r.reb === 0 && r.ast === 0 && r.stl === 0 && r.blk === 0 && r.to === 0 && r.fga === 0 && r.fta === 0) return;
+          var hasStat = !(r.pts === 0 && r.reb === 0 && r.ast === 0 && r.stl === 0 && r.blk === 0 && r.to === 0 && r.fga === 0 && r.fta === 0);
+          if (!r.isStarter && !participatedIds[r.id] && !hasStat) return;
           SpiritzStore.addPlayerGameLog(r.id, {
             opponent: m.opponent, date: m.date,
             pts: r.pts, reb: r.reb, ast: r.ast, stl: r.stl, blk: r.blk, to: r.to,
