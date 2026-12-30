@@ -515,7 +515,7 @@
   transition: all 0.14s ease;
 }
 
-.page-btn:hover:not(:disabled) {
+.page-btn:hover:not(:disabled):not(.active) {
   background: var(--sp-bg);
 }
 
