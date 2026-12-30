@@ -548,7 +548,7 @@
           <option value="2025-04" ${state.rlPeriod === '2025-04' ? 'selected' : ''}>Periode: Apr 2025</option>
           <option value="2025-03" ${state.rlPeriod === '2025-03' ? 'selected' : ''}>Periode: Mar 2025</option>
           <option value="2025-02" ${state.rlPeriod === '2025-02' ? 'selected' : ''}>Periode: Feb 2025</option>
-          <option value="2025-12" ${state.rlPeriod === '2025-12' ? 'selected' : ''}>Periode: Des 2025 (Kosong)</option>
+          <option value="2025-12" ${state.rlPeriod === '2025-12' ? 'selected' : ''}>Periode: Des 2025</option>
         </select>
         <div class="pl-seg-wrap">
           <button type="button" class="pl-seg-btn active" id="btn-seg-player">Riwayat 1 Pemain</button>
@@ -997,7 +997,7 @@
           ${state.statsMode === 'month' ? `
             <span class="mode-label">Pilih Bulan:</span>
             <select class="filter-select sm" id="f-month">
-              <option value="2025-01" ${state.statsMonth === '2025-01' ? 'selected' : ''}>Januari 2025 (Kosong)</option>
+              <option value="2025-01" ${state.statsMonth === '2025-01' ? 'selected' : ''}>Januari 2025</option>
               <option value="2025-02" ${state.statsMonth === '2025-02' ? 'selected' : ''}>Februari 2025</option>
               <option value="2025-03" ${state.statsMonth === '2025-03' ? 'selected' : ''}>Maret 2025</option>
               <option value="2025-04" ${state.statsMonth === '2025-04' ? 'selected' : ''}>April 2025</option>
