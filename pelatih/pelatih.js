@@ -545,10 +545,14 @@
         </select>
         <select class="filter-select" id="rl-period" style="min-width:160px;">
           <option value="ALL" ${state.rlPeriod === 'ALL' ? 'selected' : ''}>Periode: ${allLogs.length} Laga</option>
-          <option value="2025-04" ${state.rlPeriod === '2025-04' ? 'selected' : ''}>Periode: Apr 2025</option>
-          <option value="2025-03" ${state.rlPeriod === '2025-03' ? 'selected' : ''}>Periode: Mar 2025</option>
-          <option value="2025-02" ${state.rlPeriod === '2025-02' ? 'selected' : ''}>Periode: Feb 2025</option>
-          <option value="2025-12" ${state.rlPeriod === '2025-12' ? 'selected' : ''}>Periode: Des 2025</option>
+          ${(() => {
+            const baseMonths = ['2025-04', '2025-03', '2025-02', '2025-12'];
+            const extraMonths = [...new Set(allLogs.map(g => g.monthKey).filter(m => m && !baseMonths.includes(m)))].sort().reverse();
+            return [...extraMonths, ...baseMonths].map(mk => {
+              const lbl = Store.formatMonthLabel(mk).replace('Januari','Jan').replace('Februari','Feb').replace('Maret','Mar').replace('April','Apr').replace('Agustus','Agu').replace('September','Sep').replace('Oktober','Okt').replace('November','Nov').replace('Desember','Des');
+              return `<option value="${mk}" ${state.rlPeriod === mk ? 'selected' : ''}>Periode: ${esc(lbl)}</option>`;
+            }).join('');
+          })()}
         </select>
         <div class="pl-seg-wrap">
           <button type="button" class="pl-seg-btn active" id="btn-seg-player">Riwayat 1 Pemain</button>
@@ -692,10 +696,10 @@
 
     const win = parseMatchWinLoss(g.score);
     const venue = venueForLog(g, 0);
-    const offReb = Math.max(0, Math.round(g.reb * 0.22));
-    const defReb = Math.max(0, g.reb - offReb);
-    const pf = Math.max(1, (g.gameNo % 4) + 1);
-    const quarters = splitQuarterBreakdown(g);
+    const offReb = g.rebOff !== undefined ? g.rebOff : Math.max(0, Math.round(g.reb * 0.22));
+    const defReb = g.rebDef !== undefined ? g.rebDef : Math.max(0, g.reb - offReb);
+    const pf = g.pf !== undefined ? g.pf : Math.max(1, (g.gameNo % 4) + 1);
+    const quarters = (Array.isArray(g.quarters) && g.quarters.length === 4) ? g.quarters : splitQuarterBreakdown(g);
 
     mainEl.innerHTML = `
       <div class="breadcrumb">Pelatih <span class="sep">/</span> Pemain Tim <span class="sep">/</span> ${esc(player.name)} <span class="sep">/</span> Statistik per Pertandingan <span class="sep">/</span> vs ${esc(g.opponent)}</div>
@@ -802,14 +806,26 @@
     const win = parseMatchWinLoss(refLog.score);
 
     const starterIds = ['PL-04', 'PL-07', 'PL-10', 'PL-14', 'PL-23'];
-    const rows = players.slice(0, 7).map(pl => {
-      const lgs = pl.gameLogs || [];
-      const match = lgs.find(x => x.date === matchDate && x.opponent === oppName)
-        || lgs.find(x => x.date === matchDate)
-        || lgs[lgs.length - 1]
-        || { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, fgPct: 0, mp: 0, gameNo: 1 };
-      return { pl, isStarter: starterIds.includes(pl.id), log: match };
-    });
+    let rows;
+    if (refLog.matchId) {
+      rows = players
+        .map(pl => {
+          const match = (pl.gameLogs || []).find(x => x.matchId === refLog.matchId);
+          if (!match) return null;
+          return { pl, isStarter: match.isStarter !== undefined ? Boolean(match.isStarter) : starterIds.includes(pl.id), log: match };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(b.isStarter) - Number(a.isStarter));
+    } else {
+      rows = players.slice(0, 7).map(pl => {
+        const lgs = pl.gameLogs || [];
+        const match = lgs.find(x => x.date === matchDate && x.opponent === oppName)
+          || lgs.find(x => x.date === matchDate)
+          || lgs[lgs.length - 1]
+          || { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, fgPct: 0, mp: 0, gameNo: 1 };
+        return { pl, isStarter: starterIds.includes(pl.id), log: match };
+      });
+    }
 
     const sum = rows.reduce((acc, r) => {
       const l = r.log;
@@ -828,7 +844,7 @@
             <button class="back-btn" id="btn-bt-back" title="Kembali ke Statistik per Pertandingan">←</button>
             <h1 class="page-title">Box Score Laga — vs ${esc(oppName)} (${esc(Store.formatDateShort(matchDate))})</h1>
           </div>
-          <p class="page-subtitle" style="margin-left:44px;">${esc(refLog.type)} &bull; ${esc(venue)} &bull; Skor Akhir: Spiritz ${esc(refLog.score)} ${esc(oppName)} (${win ? 'Menang' : 'Kalah'}) &bull; ${players.length} Pemain Terdaftar</p>
+          <p class="page-subtitle" style="margin-left:44px;">${esc(refLog.type)} &bull; ${esc(venue)} &bull; Skor Akhir: Spiritz ${esc(refLog.score)} ${esc(oppName)} (${win ? 'Menang' : 'Kalah'}) &bull; ${refLog.matchId ? `${rows.length} Pemain Berpartisipasi` : `${players.length} Pemain Terdaftar`}</p>
         </div>
         <button class="sp-btn sp-btn-orange" id="btn-bt-trend">Lihat Grafik Tren →</button>
       </div>

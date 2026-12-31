@@ -118,15 +118,15 @@
     // Khusus Andi Pratama (#04): samakan baris terbaru persis dengan mockup Figma!
     if (base.id === 'PL-04' && logs.length >= 18) {
       const overrides = [
-        { gameNo: 18, date: '2025-04-25', opponent: 'Tim Lawan B', type: 'Liga', score: '78-70', pts: 21, reb: 5, ast: 7, stl: 2, blk: 1, to: 2, fgm: 8, fga: 16, fgPct: 50.0, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 5, fta: 6, ftPct: 83.3, mp: 31 },
-        { gameNo: 17, date: '2025-04-18', opponent: 'Tim Lawan C', type: 'Liga', score: '65-61', pts: 24, reb: 4, ast: 6, stl: 1, blk: 0, to: 1, fgm: 9, fga: 17, fgPct: 52.9, tpm: 3, tpa: 7, tpPct: 42.8, ftm: 6, fta: 7, ftPct: 85.7, mp: 33 },
-        { gameNo: 16, date: '2025-04-11', opponent: 'Tim Lawan D', type: 'Turnamen', score: '81-74', pts: 22, reb: 6, ast: 8, stl: 3, blk: 0, to: 2, fgm: 8, fga: 17, fgPct: 47.1, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 4, fta: 5, ftPct: 80.0, mp: 32 },
-        { gameNo: 15, date: '2025-04-04', opponent: 'Tim Lawan E', type: 'Liga', score: '72-68', pts: 15, reb: 3, ast: 5, stl: 2, blk: 1, to: 3, fgm: 6, fga: 14, fgPct: 42.9, tpm: 1, tpa: 3, tpPct: 33.3, ftm: 7, fta: 8, ftPct: 87.5, mp: 29 },
-        { gameNo: 14, date: '2025-03-28', opponent: 'Tim Lawan F', type: 'Liga', score: '75-69', pts: 16, reb: 4, ast: 6, stl: 1, blk: 0, to: 2, fgm: 7, fga: 16, fgPct: 43.8, tpm: 1, tpa: 3, tpPct: 33.3, ftm: 4, fta: 5, ftPct: 80.0, mp: 30 },
-        { gameNo: 11, date: '2025-03-26', opponent: 'Tim Lawan F', type: 'Liga', score: '74-69', pts: 20, reb: 5, ast: 6, stl: 2, blk: 0, to: 2, fgm: 7, fga: 15, fgPct: 46.7, tpm: 2, tpa: 6, tpPct: 33.3, ftm: 5, fta: 6, ftPct: 83.3, mp: 30 },
-        { gameNo: 10, date: '2025-03-19', opponent: 'Tim Lawan G', type: 'Turnamen', score: '68-64', pts: 15, reb: 4, ast: 7, stl: 1, blk: 1, to: 2, fgm: 6, fga: 14, fgPct: 42.9, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 3, fta: 4, ftPct: 75.0, mp: 28 },
-        { gameNo: 9, date: '2025-03-12', opponent: 'Tim Lawan H', type: 'Liga', score: '79-71', pts: 19, reb: 5, ast: 5, stl: 3, blk: 0, to: 1, fgm: 7, fga: 14, fgPct: 50.0, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 4, fta: 5, ftPct: 80.0, mp: 31 },
-        { gameNo: 8, date: '2025-03-05', opponent: 'Tim Lawan I', type: 'Sparring', score: '70-66', pts: 16, reb: 3, ast: 6, stl: 1, blk: 0, to: 3, fgm: 7, fga: 16, fgPct: 43.8, tpm: 1, tpa: 4, tpPct: 25.0, ftm: 3, fta: 3, ftPct: 100.0, mp: 27 }
+        { gameNo: 18, date: '2025-04-25', opponent: 'Tim Lawan B', venue: 'GOR Among Rogo', type: 'Liga', score: '78-70', pts: 22, reb: 5, ast: 7, stl: 2, blk: 1, to: 2, fgm: 8, fga: 16, fgPct: 50.0, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 4, fta: 5, ftPct: 80.0, mp: 31 },
+        { gameNo: 17, date: '2025-04-18', opponent: 'Tim Lawan C', venue: 'GOR Klebengan', type: 'Liga', score: '65-61', pts: 24, reb: 4, ast: 6, stl: 1, blk: 0, to: 1, fgm: 9, fga: 17, fgPct: 52.9, tpm: 3, tpa: 7, tpPct: 42.8, ftm: 6, fta: 7, ftPct: 85.7, mp: 33 },
+        { gameNo: 16, date: '2025-04-11', opponent: 'Tim Lawan D', venue: 'GOR UMY', type: 'Turnamen', score: '81-74', pts: 22, reb: 6, ast: 8, stl: 3, blk: 0, to: 2, fgm: 8, fga: 17, fgPct: 47.1, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 4, fta: 5, ftPct: 80.0, mp: 32 },
+        { gameNo: 15, date: '2025-04-04', opponent: 'Tim Lawan E', venue: 'GOR UNY', type: 'Liga', score: '72-68', pts: 15, reb: 3, ast: 5, stl: 2, blk: 1, to: 3, fgm: 6, fga: 14, fgPct: 42.9, tpm: 1, tpa: 3, tpPct: 33.3, ftm: 7, fta: 8, ftPct: 87.5, mp: 29 },
+        { gameNo: 14, date: '2025-03-28', opponent: 'Tim Lawan F', venue: 'GOR Among Rogo', type: 'Liga', score: '75-69', pts: 16, reb: 4, ast: 6, stl: 1, blk: 0, to: 2, fgm: 7, fga: 16, fgPct: 43.8, tpm: 1, tpa: 3, tpPct: 33.3, ftm: 4, fta: 5, ftPct: 80.0, mp: 30 },
+        { gameNo: 11, date: '2025-03-26', opponent: 'Tim Lawan F', venue: 'GOR Klebengan', type: 'Liga', score: '74-69', pts: 20, reb: 5, ast: 6, stl: 2, blk: 0, to: 2, fgm: 7, fga: 15, fgPct: 46.7, tpm: 2, tpa: 6, tpPct: 33.3, ftm: 5, fta: 6, ftPct: 83.3, mp: 30 },
+        { gameNo: 10, date: '2025-03-19', opponent: 'Tim Lawan G', venue: 'GOR Among Rogo', type: 'Turnamen', score: '68-64', pts: 15, reb: 4, ast: 7, stl: 1, blk: 1, to: 2, fgm: 6, fga: 14, fgPct: 42.9, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 3, fta: 4, ftPct: 75.0, mp: 28 },
+        { gameNo: 9, date: '2025-03-12', opponent: 'Tim Lawan H', venue: 'GOR Klebengan', type: 'Liga', score: '79-71', pts: 19, reb: 5, ast: 5, stl: 3, blk: 0, to: 1, fgm: 7, fga: 14, fgPct: 50.0, tpm: 2, tpa: 5, tpPct: 40.0, ftm: 4, fta: 5, ftPct: 80.0, mp: 31 },
+        { gameNo: 8, date: '2025-03-05', opponent: 'Tim Lawan I', venue: 'GOR UNY', type: 'Sparring', score: '70-66', pts: 16, reb: 3, ast: 6, stl: 1, blk: 0, to: 3, fgm: 7, fga: 16, fgPct: 43.8, tpm: 1, tpa: 4, tpPct: 25.0, ftm: 3, fta: 3, ftPct: 100.0, mp: 27 }
       ];
       overrides.forEach(ov => {
         const target = logs.find(l => l.gameNo === ov.gameNo);
@@ -378,11 +378,11 @@
       console.warn('[SpiritzStore] Gagal membaca localStorage, memuat data awal.', err);
     }
     const seed = createSeedData();
-    saveDB(seed, 'System Seed', 'Inisialisasi data Tim Basket Spiritz');
+    saveDB(seed, 'System Seed', 'Inisialisasi data Tim Basket Spiritz', true);
     return seed;
   }
 
-  function saveDB(db, actor, action) {
+  function saveDB(db, actor, action, silent) {
     db.updatedAt = new Date().toISOString();
     db.meta = {
       lastActor: actor || 'System',
@@ -394,7 +394,9 @@
     } catch (err) {
       console.error('[SpiritzStore] Gagal menyimpan localStorage:', err);
     }
-    global.dispatchEvent(new CustomEvent('spiritz:change', { detail: db.meta }));
+    if (!silent) {
+      global.dispatchEvent(new CustomEvent('spiritz:change', { detail: db.meta }));
+    }
     return db;
   }
 
@@ -440,6 +442,11 @@
     },
 
     resetDB() {
+      try {
+        global.localStorage.removeItem('spiritz_st01_matches_v1');
+      } catch (err) {
+        console.warn('[SpiritzStore] Gagal menghapus data ST01 saat reset.', err);
+      }
       const seed = createSeedData();
       return saveDB(seed, 'Reset Demo', 'Data demo dikembalikan ke kondisi awal');
     },
@@ -467,36 +474,65 @@
       const db = loadDB();
       const player = db.players.find(p => p.id === playerId);
       if (!player) return null;
-      const nextNo = (player.gameLogs?.length || 0) + 1;
       const fgm = Number(logEntry.fgm) || 0;
-      const fga = Number(logEntry.fga) || Math.max(1, fgm);
+      const fga = (logEntry.fga !== undefined && logEntry.fga !== null)
+        ? Math.max(fgm, Number(logEntry.fga) || 0)
+        : fgm;
       const tpm = Number(logEntry.tpm) || 0;
-      const tpa = Number(logEntry.tpa) || 0;
+      const tpa = (logEntry.tpa !== undefined && logEntry.tpa !== null)
+        ? Math.max(tpm, Number(logEntry.tpa) || 0)
+        : tpm;
       const ftm = Number(logEntry.ftm) || 0;
-      const fta = Number(logEntry.fta) || 0;
+      const fta = (logEntry.fta !== undefined && logEntry.fta !== null)
+        ? Math.max(ftm, Number(logEntry.fta) || 0)
+        : ftm;
       const dateStr = logEntry.date || new Date().toISOString().slice(0, 10);
+      const rawType = String(logEntry.type || 'Liga');
+      const normType = rawType.toLowerCase().includes('turnamen')
+        ? 'Turnamen'
+        : (rawType.toLowerCase().includes('friendly') || rawType.toLowerCase().includes('sparring') ? 'Sparring' : 'Liga');
 
-      player.gameLogs.push({
-        gameNo: nextNo,
+      const existingIdx = logEntry.matchId
+        ? (player.gameLogs || []).findIndex(g => g.matchId === logEntry.matchId)
+        : -1;
+      const gameNo = existingIdx !== -1
+        ? player.gameLogs[existingIdx].gameNo
+        : ((player.gameLogs?.length || 0) + 1);
+
+      const record = {
+        gameNo,
+        matchId: logEntry.matchId || null,
         date: dateStr,
         monthKey: dateStr.slice(0, 7),
         opponent: logEntry.opponent || 'Tim Lawan',
-        type: logEntry.type || 'Liga',
+        venue: logEntry.venue || '',
+        type: normType,
         score: logEntry.score || '75-68',
+        isStarter: logEntry.isStarter !== undefined ? Boolean(logEntry.isStarter) : undefined,
         pts: Number(logEntry.pts) || 0,
         reb: Number(logEntry.reb) || 0,
+        rebOff: logEntry.rebOff !== undefined ? (Number(logEntry.rebOff) || 0) : undefined,
+        rebDef: logEntry.rebDef !== undefined ? (Number(logEntry.rebDef) || 0) : undefined,
         ast: Number(logEntry.ast) || 0,
         stl: Number(logEntry.stl) || 0,
         blk: Number(logEntry.blk) || 0,
         to: Number(logEntry.to) || 0,
+        pf: logEntry.pf !== undefined ? (Number(logEntry.pf) || 0) : undefined,
         fgm, fga, fgPct: fga > 0 ? round1((fgm / fga) * 100) : 0,
         tpm, tpa, tpPct: tpa > 0 ? round1((tpm / tpa) * 100) : 0,
         ftm, fta, ftPct: fta > 0 ? round1((ftm / fta) * 100) : 0,
-        mp: Number(logEntry.mp) || 30
-      });
+        mp: Number(logEntry.mp) || 30,
+        quarters: Array.isArray(logEntry.quarters) ? logEntry.quarters : undefined
+      };
+
+      if (existingIdx !== -1) {
+        player.gameLogs[existingIdx] = record;
+      } else {
+        player.gameLogs.push(record);
+      }
 
       recalculatePlayerAverages(player);
-      saveDB(db, 'Staf Data (ST01)', `Menambah laga #${nextNo} untuk ${player.name}`);
+      saveDB(db, 'Staf Data (ST01)', `${existingIdx !== -1 ? 'Memperbarui' : 'Menambah'} laga #${gameNo} untuk ${player.name}`);
       return player;
     },
 

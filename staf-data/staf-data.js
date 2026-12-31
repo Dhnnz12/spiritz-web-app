@@ -42,11 +42,33 @@
     var ids = players.map(function (p) { return p.id; });
     var st = ids.slice(0, 5);
     var bn = ids.slice(5, 9);
-    var pName = function (i) { return players[i] ? players[i].name : "Pemain"; };
 
     function makeLog(no, q, clock, pid, type) {
       return { id: "EV-" + no, no: no, quarter: q, clock: clock, playerId: pid, type: type };
     }
+
+    // baseStats menyimpan kontribusi kuarter sebelumnya (Q1-Q3) pada laga demo bawaan agar skor realistis & sinkron dengan PL02,
+    // sementara event terakhir di `events` tetap bisa diedit/dihapus dan menghitung ulang skor secara realtime.
+    var liveBase = {};
+    liveBase[st[0]] = { mp: 27, pts: 14, reb: 5, rebOff: 1, rebDef: 4, ast: 6, stl: 2, blk: 1, to: 2, pf: 2, fgm: 5, fga: 12, tpm: 0, tpa: 3, ftm: 4, fta: 5 }; // +8 dr events = 22 PTS
+    liveBase[st[1]] = { mp: 29, pts: 9, reb: 3, rebOff: 1, rebDef: 2, ast: 2, stl: 1, blk: 0, to: 1, pf: 2, fgm: 4, fga: 9, tpm: 1, tpa: 4, ftm: 0, fta: 1 };  // +5 dr events = 14 PTS
+    liveBase[st[2]] = { mp: 25, pts: 7, reb: 6, rebOff: 2, rebDef: 4, ast: 1, stl: 1, blk: 1, to: 2, pf: 3, fgm: 3, fga: 7, tpm: 0, tpa: 2, ftm: 1, fta: 2 };  // +4 dr events = 11 PTS
+    liveBase[st[3]] = { mp: 28, pts: 11, reb: 8, rebOff: 3, rebDef: 5, ast: 2, stl: 1, blk: 2, to: 1, pf: 2, fgm: 5, fga: 9, tpm: 0, tpa: 1, ftm: 1, fta: 1 }; // +1 dr events = 12 PTS
+    liveBase[st[4]] = { mp: 26, pts: 9, reb: 7, rebOff: 2, rebDef: 5, ast: 1, stl: 0, blk: 2, to: 2, pf: 1, fgm: 4, fga: 8, tpm: 0, tpa: 0, ftm: 1, fta: 2 };  // +0 dr events = 9 PTS -> total 68
+
+    var doneCBase = {};
+    doneCBase[st[0]] = { mp: 33, pts: 19, reb: 4, rebOff: 1, rebDef: 3, ast: 5, stl: 1, blk: 0, to: 1, pf: 2, fgm: 7, fga: 14, tpm: 2, tpa: 6, ftm: 3, fta: 4 }; // +5 = 24 PTS
+    doneCBase[st[1]] = { mp: 31, pts: 11, reb: 4, rebOff: 1, rebDef: 3, ast: 3, stl: 1, blk: 0, to: 1, pf: 2, fgm: 4, fga: 10, tpm: 2, tpa: 5, ftm: 1, fta: 1 }; // +3 = 14 PTS
+    doneCBase[st[2]] = { mp: 28, pts: 7, reb: 6, rebOff: 2, rebDef: 4, ast: 2, stl: 1, blk: 1, to: 2, pf: 3, fgm: 3, fga: 8, tpm: 0, tpa: 1, ftm: 1, fta: 2 };   // +2 = 9 PTS
+    doneCBase[st[3]] = { mp: 30, pts: 9, reb: 8, rebOff: 3, rebDef: 5, ast: 1, stl: 1, blk: 1, to: 1, pf: 2, fgm: 4, fga: 9, tpm: 0, tpa: 1, ftm: 1, fta: 2 };   // +2 = 11 PTS
+    doneCBase[st[4]] = { mp: 28, pts: 7, reb: 8, rebOff: 2, rebDef: 6, ast: 1, stl: 0, blk: 2, to: 2, pf: 2, fgm: 3, fga: 7, tpm: 0, tpa: 0, ftm: 1, fta: 2 };   // +0 = 7 PTS -> total 65
+
+    var doneDBase = {};
+    doneDBase[st[0]] = { mp: 32, pts: 19, reb: 6, rebOff: 2, rebDef: 4, ast: 8, stl: 3, blk: 0, to: 2, pf: 2, fgm: 7, fga: 15, tpm: 2, tpa: 5, ftm: 3, fta: 4 }; // +3 = 22 PTS
+    doneDBase[st[1]] = { mp: 31, pts: 18, reb: 5, rebOff: 1, rebDef: 4, ast: 4, stl: 2, blk: 0, to: 1, pf: 2, fgm: 7, fga: 14, tpm: 3, tpa: 6, ftm: 1, fta: 2 }; // +0 = 18 PTS
+    doneDBase[st[2]] = { mp: 29, pts: 11, reb: 7, rebOff: 2, rebDef: 5, ast: 2, stl: 1, blk: 1, to: 2, pf: 3, fgm: 5, fga: 10, tpm: 0, tpa: 2, ftm: 1, fta: 2 }; // +3 = 14 PTS
+    doneDBase[st[3]] = { mp: 30, pts: 13, reb: 9, rebOff: 3, rebDef: 6, ast: 2, stl: 1, blk: 2, to: 1, pf: 2, fgm: 5, fga: 10, tpm: 0, tpa: 1, ftm: 3, fta: 4 }; // +2 = 15 PTS
+    doneDBase[st[4]] = { mp: 28, pts: 12, reb: 9, rebOff: 3, rebDef: 6, ast: 1, stl: 1, blk: 2, to: 2, pf: 2, fgm: 5, fga: 9, tpm: 0, tpa: 0, ftm: 2, fta: 3 };  // +0 = 12 PTS -> total 81
 
     return [
       {
@@ -62,6 +84,7 @@
         starters: st.slice(),
         bench: bn.slice(),
         syncedToStore: false,
+        baseStats: liveBase,
         events: [
           makeLog(1, "Q1", "08:40", st[0], "fg_hit"),
           makeLog(2, "Q1", "07:15", st[1], "tp_hit"),
@@ -120,6 +143,7 @@
         starters: st.slice(),
         bench: bn.slice(),
         syncedToStore: true,
+        baseStats: doneCBase,
         events: [
           makeLog(1, "Q1", "09:10", st[0], "tp_hit"),
           makeLog(2, "Q1", "08:00", st[1], "fg_hit"),
@@ -134,7 +158,7 @@
       {
         id: "MT-DONE-05",
         opponent: "Tim Lawan D",
-        date: "2025-04-10",
+        date: "2025-04-11",
         venue: "GOR UMY",
         type: "Turnamen",
         status: "done",
@@ -144,6 +168,7 @@
         starters: st.slice(),
         bench: bn.slice(),
         syncedToStore: true,
+        baseStats: doneDBase,
         events: [
           makeLog(1, "Q1", "08:50", st[0], "fg_hit"),
           makeLog(2, "Q2", "06:20", st[2], "tp_hit"),
@@ -173,6 +198,7 @@
 
   var state = {
     view: "list", // 'list' | 'create' | 'live' | 'finalize' | 'archive'
+    returnView: "list",
     filterStatus: "ALL",
     search: "",
     page: 1,
@@ -217,39 +243,81 @@
     var map = {};
     var players = SpiritzStore.getPlayers();
     var rosterIds = [].concat(m.starters || [], m.bench || []);
+    var baseMap = m.baseStats || {};
+    var teamPts = 0;
+
+    function emptyQuarterMap() {
+      return {
+        Q1: { pts: 0, reb: 0, ast: 0, fgm: 0, fga: 0 },
+        Q2: { pts: 0, reb: 0, ast: 0, fgm: 0, fga: 0 },
+        Q3: { pts: 0, reb: 0, ast: 0, fgm: 0, fga: 0 },
+        Q4: { pts: 0, reb: 0, ast: 0, fgm: 0, fga: 0 }
+      };
+    }
+
     rosterIds.forEach(function (pid) {
       var p = players.find(function (x) { return x.id === pid; });
       if (!p) return;
+      var b = baseMap[pid];
+      var isSt = (m.starters || []).indexOf(pid) !== -1;
       map[pid] = {
         id: pid, number: p.number, name: p.name, pos: p.position,
-        isStarter: (m.starters || []).indexOf(pid) !== -1,
-        mp: (m.starters || []).indexOf(pid) !== -1 ? 26 : 14,
-        pts: 0, reb: 0, rebOff: 0, rebDef: 0, ast: 0, stl: 0, blk: 0, to: 0, pf: 0,
-        fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0
+        isStarter: isSt,
+        mp: b ? (b.mp || (isSt ? 26 : 14)) : (isSt ? 26 : 14),
+        pts: b ? (b.pts || 0) : 0,
+        reb: b ? (b.reb || 0) : 0,
+        rebOff: b ? (b.rebOff || 0) : 0,
+        rebDef: b ? (b.rebDef || 0) : 0,
+        ast: b ? (b.ast || 0) : 0,
+        stl: b ? (b.stl || 0) : 0,
+        blk: b ? (b.blk || 0) : 0,
+        to: b ? (b.to || 0) : 0,
+        pf: b ? (b.pf || 0) : 0,
+        fgm: b ? (b.fgm || 0) : 0,
+        fga: b ? (b.fga || 0) : 0,
+        tpm: b ? (b.tpm || 0) : 0,
+        tpa: b ? (b.tpa || 0) : 0,
+        ftm: b ? (b.ftm || 0) : 0,
+        fta: b ? (b.fta || 0) : 0,
+        qMap: emptyQuarterMap()
       };
+      if (b && b.pts) teamPts += b.pts;
     });
-    var teamPts = 0;
     (m.events || []).forEach(function (ev) {
       if (ev.type === "sub") return;
       var s = map[ev.playerId];
       if (!s) return;
+      var qKey = (ev.quarter === "Q1" || ev.quarter === "Q2" || ev.quarter === "Q3" || ev.quarter === "Q4") ? ev.quarter : "Q4";
+      var qRow = s.qMap[qKey];
       switch (ev.type) {
-        case "ft_hit": s.pts += 1; s.ftm += 1; s.fta += 1; teamPts += 1; break;
+        case "ft_hit": s.pts += 1; s.ftm += 1; s.fta += 1; teamPts += 1; qRow.pts += 1; break;
         case "ft_miss": s.fta += 1; break;
-        case "fg_hit": s.pts += 2; s.fgm += 1; s.fga += 1; teamPts += 2; break;
-        case "fg_miss": s.fga += 1; break;
-        case "tp_hit": s.pts += 3; s.tpm += 1; s.tpa += 1; s.fgm += 1; s.fga += 1; teamPts += 3; break;
-        case "tp_miss": s.tpa += 1; s.fga += 1; break;
-        case "reb_off": s.reb += 1; s.rebOff += 1; break;
-        case "reb_def": s.reb += 1; s.rebDef += 1; break;
-        case "ast": s.ast += 1; break;
+        case "fg_hit": s.pts += 2; s.fgm += 1; s.fga += 1; teamPts += 2; qRow.pts += 2; qRow.fgm += 1; qRow.fga += 1; break;
+        case "fg_miss": s.fga += 1; qRow.fga += 1; break;
+        case "tp_hit": s.pts += 3; s.tpm += 1; s.tpa += 1; s.fgm += 1; s.fga += 1; teamPts += 3; qRow.pts += 3; qRow.fgm += 1; qRow.fga += 1; break;
+        case "tp_miss": s.tpa += 1; s.fga += 1; qRow.fga += 1; break;
+        case "reb_off": s.reb += 1; s.rebOff += 1; qRow.reb += 1; break;
+        case "reb_def": s.reb += 1; s.rebDef += 1; qRow.reb += 1; break;
+        case "ast": s.ast += 1; qRow.ast += 1; break;
         case "stl": s.stl += 1; break;
         case "blk": s.blk += 1; break;
         case "to": s.to += 1; break;
         case "pf": s.pf += 1; break;
       }
     });
-    return { rows: Object.keys(map).map(function (k) { return map[k]; }), teamPts: teamPts, map: map };
+    var rows = Object.keys(map).map(function (k) {
+      var r = map[k];
+      if (!m.baseStats) {
+        var perQMp = Math.floor(r.mp / 4);
+        var remMp = r.mp - perQMp * 4;
+        r.quarters = ["Q1", "Q2", "Q3", "Q4"].map(function (q, idx) {
+          var qr = r.qMap[q];
+          return { q: q, pts: qr.pts, reb: qr.reb, ast: qr.ast, fg: qr.fgm + " / " + qr.fga, mp: (perQMp + (idx < remMp ? 1 : 0)) + "m" };
+        });
+      }
+      return r;
+    });
+    return { rows: rows, teamPts: teamPts, map: map };
   }
 
   function statusPill(m) {
@@ -316,13 +384,13 @@
       }
       var jenisPill = m.type === "Liga Resmi" ? '<span class="st-pill st-pill-blue">Liga Resmi</span>' : '<span class="st-pill st-pill-amber">' + esc(m.type) + '</span>';
       return '<tr class="' + (m.status === "live" ? "is-live-row" : "") + '">' +
-        '<td>' + esc(formatDateID(m.date)) + '</td>' +
+        '<td style="white-space:nowrap;">' + esc(SpiritzStore.formatDateShort(m.date)) + '</td>' +
         '<td><strong>Spiritz vs ' + esc(m.opponent) + '</strong></td>' +
         '<td>' + jenisPill + '</td>' +
         '<td>' + esc(m.venue) + '</td>' +
         '<td>' + statusPill(m) + '</td>' +
-        '<td><strong>' + esc(scoreText) + '</strong></td>' +
-        '<td style="white-space:nowrap;">' + aksi + '</td></tr>';
+        '<td style="white-space:nowrap;"><strong>' + esc(scoreText) + '</strong></td>' +
+        '<td style="white-space:nowrap;"><div class="st-aksi-group">' + aksi + '</div></td></tr>';
     }).join("") || '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--st-muted);">Belum ada pertandingan sesuai filter.</td></tr>';
 
     var pagBtns = "";
@@ -388,8 +456,11 @@
       }).join("") + '</div></div>' +
       '<div style="display:flex;justify-content:flex-end;gap:10px;">' +
       '<button type="button" class="st-btn st-btn-outline" onclick="stApp.go(\'list\')">Batal</button>' +
-      '<button type="button" class="st-btn st-btn-soft" onclick="stApp.saveCreate(\'scheduled\')">Simpan Terjadwal</button>' +
-      '<button type="button" class="st-btn st-btn-orange" onclick="stApp.saveCreate(\'live\')">Mulai Pencatatan Live</button></div>';
+      (f.origStatus === "live"
+        ? '<button type="button" class="st-btn st-btn-orange" onclick="stApp.saveCreate(\'live\')">Simpan &amp; Kembali ke Live</button>'
+        : '<button type="button" class="st-btn st-btn-soft" onclick="stApp.saveCreate(\'scheduled\')">' + (f.id ? "Simpan Perubahan" : "Simpan Terjadwal") + '</button>' +
+          '<button type="button" class="st-btn st-btn-orange" onclick="stApp.saveCreate(\'live\')">Mulai Pencatatan Live</button>') +
+      '</div>';
   }
 
   /* ---- VIEW 4: KONSOL PENCATATAN REALTIME ---- */
@@ -443,12 +514,13 @@
       return '<button type="button" class="st-pad-btn ' + e.cls + '" onclick="stApp.logEvent(\'' + e.key + '\')">' + esc(e.label) + '</button>';
     }).join("");
 
-    return '<div class="st-breadcrumb"><span class="st-breadcrumb-link" onclick="stApp.go(\'list\')">Daftar Laga</span> / vs ' + esc(m.opponent) + ' / Pencatatan Live</div>' +
-      '<div class="st-header-row"><h1 class="st-title">Konsol Pencatatan Realtime — vs ' + esc(m.opponent) + '</h1>' +
-      '<div class="st-actions"><button type="button" class="st-btn st-btn-outline" onclick="stApp.go(\'list\')">← Daftar Laga</button>' +
-      '<button type="button" class="st-btn st-btn-orange" onclick="stApp.openFinalize(\'' + m.id + '\')">Akhiri &amp; Finalisasi Laga</button></div></div>' +
+    var isDoneMode = m.status === "done";
+    return '<div class="st-breadcrumb"><span class="st-breadcrumb-link" onclick="stApp.go(\'' + esc(state.returnView || "list") + '\')">Daftar Laga</span> / vs ' + esc(m.opponent) + ' / ' + (isDoneMode ? "Koreksi Log" : "Pencatatan Live") + '</div>' +
+      '<div class="st-header-row"><h1 class="st-title">' + (isDoneMode ? "Koreksi Log Kejadian — vs " : "Konsol Pencatatan Realtime — vs ") + esc(m.opponent) + '</h1>' +
+      '<div class="st-actions"><button type="button" class="st-btn st-btn-outline" onclick="stApp.go(\'' + esc(state.returnView || "list") + '\')">← Daftar Laga</button>' +
+      '<button type="button" class="st-btn st-btn-orange" onclick="stApp.openFinalize(\'' + m.id + '\')">' + (isDoneMode ? "Lihat Box Score &amp; Simpan" : "Akhiri &amp; Finalisasi Laga") + '</button></div></div>' +
       renderBanner() +
-      '<div class="st-scoreboard"><div class="st-sb-left"><span class="st-pill st-pill-live">● LIVE</span>' +
+      '<div class="st-scoreboard"><div class="st-sb-left">' + (isDoneMode ? '<span class="st-pill st-pill-done">✓ SELESAI (Koreksi)</span>' : '<span class="st-pill st-pill-live">● LIVE</span>') +
       '<div class="st-sb-score">SPIRITZ <span>' + bx.teamPts + '</span> — ' + m.oppScore + ' ' + esc(m.opponent.toUpperCase()) + '</div>' +
       '<div class="st-sb-group"><span style="font-size:11px;opacity:.75;">Skor Lawan:</span>' +
       '<button type="button" class="st-sb-mini" onclick="stApp.addOppScore(1)">+1</button>' +
@@ -499,14 +571,16 @@
         '<td><span class="st-pill st-pill-done">✓ Valid (15 Metrik)</span></td></tr>';
     }).join("");
 
-    return '<div class="st-breadcrumb"><span class="st-breadcrumb-link" onclick="stApp.go(\'list\')">Daftar Laga</span> / vs ' + esc(m.opponent) + ' / Finalisasi Box Score</div>' +
-      '<div class="st-header-row"><div class="st-title-line"><button type="button" class="st-back-btn" onclick="stApp.openLive(\'' + m.id + '\')">←</button>' +
+    var isDoneFin = m.status === "done";
+    var backClick = isDoneFin ? "stApp.go('" + esc(state.returnView || "list") + "')" : "stApp.openLive('" + m.id + "')";
+    return '<div class="st-breadcrumb"><span class="st-breadcrumb-link" onclick="stApp.go(\'' + esc(state.returnView || "list") + '\')">Daftar Laga</span> / vs ' + esc(m.opponent) + ' / Finalisasi Box Score</div>' +
+      '<div class="st-header-row"><div class="st-title-line"><button type="button" class="st-back-btn" onclick="' + backClick + '" title="' + (isDoneFin ? "Kembali ke Daftar Laga" : "Kembali ke Konsol Live") + '">←</button>' +
       '<h1 class="st-title">Finalisasi &amp; Verifikasi Box Score — vs ' + esc(m.opponent) + '</h1></div></div>' +
       renderBanner() +
-      '<div class="st-final-banner"><div><div style="font-size:12px;opacity:.85;"><span class="st-pill st-pill-done" style="margin-right:8px;">✓ ' + (m.status === "done" ? "SELESAI" : "SIAP FINALISASI") + ' • ' + esc(m.quarter) + '</span>' +
+      '<div class="st-final-banner"><div><div style="font-size:12px;opacity:.85;"><span class="st-pill st-pill-done" style="margin-right:8px;">✓ ' + (isDoneFin ? "SELESAI" : "SIAP FINALISASI") + ' • ' + esc(m.quarter) + '</span>' +
       esc(formatDateID(m.date)) + ' • ' + esc(m.venue) + ' • ' + esc(m.type) + ' • ' + (m.events || []).length + ' Event Tercatat</div>' +
       '<div class="st-final-score">TIM BASKET SPIRITZ <span>' + bx.teamPts + '</span> — ' + m.oppScore + ' ' + esc(m.opponent.toUpperCase()) + '</div></div>' +
-      '<div class="st-actions"><button type="button" class="st-btn st-btn-outline" onclick="stApp.openLive(\'' + m.id + '\')">Kembali ke Konsol Live</button></div></div>' +
+      '<div class="st-actions"><button type="button" class="st-btn st-btn-outline" onclick="stApp.openLive(\'' + m.id + '\')">' + (isDoneFin ? "Koreksi Log Event" : "Kembali ke Konsol Live") + '</button></div></div>' +
       '<div class="st-table-wrap"><div class="st-table-scroll"><table class="st-table">' +
       '<thead><tr><th>No.</th><th>Nama Pemain</th><th>Pos</th><th>MP</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>FG</th><th>3P</th><th>FT</th><th>Status</th></tr></thead>' +
       '<tbody>' + rowsHtml +
@@ -546,17 +620,19 @@
     },
     setPage: function (pg) { state.page = pg; render(); },
     resetDemo: function () {
-      openModal('<h3 class="st-modal-title">Reset data laga ST01?</h3><p class="st-modal-sub">Daftar pertandingan, log kejadian, dan draf Staff Data akan dikembalikan ke data awal.</p>' +
+      openModal('<h3 class="st-modal-title">Reset seluruh data demo?</h3><p class="st-modal-sub">Daftar pertandingan ST01, log kejadian, dan statistik tersinkronisasi di Pelatih akan dikembalikan ke data awal.</p>' +
         '<div class="st-modal-actions"><button type="button" class="st-btn st-btn-outline" onclick="stApp.closeModal()">Batal</button>' +
         '<button type="button" class="st-btn st-btn-orange" onclick="stApp.confirmReset()">Reset Data</button></div>');
     },
     confirmReset: function () {
       stopTimer();
+      SpiritzStore.resetDB();
       saveMatches(seedMatches());
       closeModal();
       state.activeMatchId = "MT-LIVE-01";
       state.view = "list";
-      state.banner = { tone: "green", title: "Data Staff Data direset", desc: "Daftar pertandingan ST01 kembali ke data awal." };
+      state.returnView = "list";
+      state.banner = { tone: "green", title: "Data demo berhasil direset", desc: "Daftar pertandingan ST01 dan statistik Pelatih kembali ke data awal." };
       render();
     },
     closeModal: closeModal,
@@ -566,9 +642,9 @@
       var players = SpiritzStore.getPlayers();
       if (id) {
         var m = getMatch(id);
-        state.createForm = { id: m.id, opponent: m.opponent, date: m.date, venue: m.venue, type: m.type, starters: (m.starters || []).slice() };
+        state.createForm = { id: m.id, origStatus: m.status, opponent: m.opponent, date: m.date, venue: m.venue, type: m.type, starters: (m.starters || []).slice() };
       } else {
-        state.createForm = { id: null, opponent: "", date: "", venue: "", type: "Liga Resmi", starters: players.slice(0, 5).map(function (p) { return p.id; }) };
+        state.createForm = { id: null, origStatus: null, opponent: "", date: "", venue: "", type: "Liga Resmi", starters: players.slice(0, 5).map(function (p) { return p.id; }) };
       }
       state.createErrors = {};
       state.banner = null;
@@ -654,8 +730,16 @@
       state.banner = { tone: "green", title: "Pencatatan live dimulai", desc: "Konsol realtime aktif." };
       render();
     },
-    openLive: function (id) { stopTimer(); state.activeMatchId = id; state.banner = null; state.view = "live"; render(); },
-    openFinalize: function (id) { stopTimer(); state.activeMatchId = id; state.banner = null; state.view = "finalize"; render(); },
+    openLive: function (id) {
+      stopTimer();
+      if (state.view === "list" || state.view === "archive") state.returnView = state.view;
+      state.activeMatchId = id; state.banner = null; state.view = "live"; render();
+    },
+    openFinalize: function (id) {
+      stopTimer();
+      if (state.view === "list" || state.view === "archive") state.returnView = state.view;
+      state.activeMatchId = id; state.banner = null; state.view = "finalize"; render();
+    },
 
     pickTarget: function (pid) { state.targetPlayerId = pid; render(); },
     setQuarter: function (q) { updateMatch(state.activeMatchId, function (m) { m.quarter = q; }); render(); },
@@ -779,31 +863,38 @@
       var m = getMatch(id);
       if (!m) return;
       var bx = computeBoxScore(m);
+      var wasSynced = Boolean(m.syncedToStore);
       var syncedCount = 0;
-      if (!m.syncedToStore) {
-        var participatedIds = {};
-        (m.events || []).forEach(function (ev) {
-          if (ev.playerId) participatedIds[ev.playerId] = true;
-          if (ev.outId) participatedIds[ev.outId] = true;
+      var participatedIds = {};
+      (m.events || []).forEach(function (ev) {
+        if (ev.playerId) participatedIds[ev.playerId] = true;
+        if (ev.outId) participatedIds[ev.outId] = true;
+      });
+      var scoreStr = bx.teamPts + "-" + (m.oppScore || 0);
+      bx.rows.forEach(function (r) {
+        var hasStat = !(r.pts === 0 && r.reb === 0 && r.ast === 0 && r.stl === 0 && r.blk === 0 && r.to === 0 && r.fga === 0 && r.fta === 0);
+        if (!r.isStarter && !participatedIds[r.id] && !hasStat) return;
+        SpiritzStore.addPlayerGameLog(r.id, {
+          matchId: m.id,
+          opponent: m.opponent,
+          date: m.date,
+          venue: m.venue,
+          type: m.type,
+          score: scoreStr,
+          isStarter: r.isStarter,
+          pts: r.pts, reb: r.reb, rebOff: r.rebOff, rebDef: r.rebDef,
+          ast: r.ast, stl: r.stl, blk: r.blk, to: r.to, pf: r.pf,
+          fgm: r.fgm, fga: r.fga, tpm: r.tpm, tpa: r.tpa, ftm: r.ftm, fta: r.fta,
+          mp: r.mp,
+          quarters: r.quarters
         });
-        bx.rows.forEach(function (r) {
-          var hasStat = !(r.pts === 0 && r.reb === 0 && r.ast === 0 && r.stl === 0 && r.blk === 0 && r.to === 0 && r.fga === 0 && r.fta === 0);
-          if (!r.isStarter && !participatedIds[r.id] && !hasStat) return;
-          SpiritzStore.addPlayerGameLog(r.id, {
-            opponent: m.opponent, date: m.date,
-            pts: r.pts, reb: r.reb, ast: r.ast, stl: r.stl, blk: r.blk, to: r.to,
-            fgm: r.fgm, fga: r.fga, tpm: r.tpm, tpa: r.tpa, ftm: r.ftm, fta: r.fta, mp: r.mp
-          });
-          syncedCount++;
-        });
-      }
+        syncedCount++;
+      });
       updateMatch(id, function (x) { x.status = "done"; x.syncedToStore = true; });
       state.banner = {
         tone: "green",
-        title: "Laga berhasil dikunci & tersinkronisasi",
-        desc: syncedCount
-          ? ("Statistik " + syncedCount + " pemain untuk laga vs " + m.opponent + " telah dikirim ke Dashboard Pelatih (PL01–PL04) & pembanding SC03 Scout.")
-          : ("Box score vs " + m.opponent + " tersimpan di Arsip Box Score.")
+        title: wasSynced ? "Sinkronisasi box score diperbarui" : "Laga berhasil dikunci & tersinkronisasi",
+        desc: "Statistik " + syncedCount + " pemain untuk laga vs " + m.opponent + " (" + m.venue + ", skor " + bx.teamPts + "–" + (m.oppScore || 0) + ") telah dikirim ke Dashboard Pelatih (PL01–PL04) & pembanding SC03 Scout."
       };
       render();
     }
